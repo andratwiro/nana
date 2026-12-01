@@ -1,7 +1,6 @@
 # Nana
 
-Un registre del nadó petit, compartit i en directe, per al primer any. Fet perquè dos pares hi apuntin des de dos
-mòbils a les 3 de la matinada.
+Un registre compartit i en directe per cuidar un nadó acabat de néixer.
 
 <table>
 <tr>
@@ -23,7 +22,7 @@ mòbils a les 3 de la matinada.
 ## Què fa
 
 - **Menjades**: començar / canviar / aturar amb un toc, quin pit i quina postura (normal, estirada, rugby), i "toca
-  Dreta" per a la següent. El servidor porta la menjada en marxa, així dos mòbils no en poden obrir dues alhora.
+  Dreta" per a la següent. El servidor porta la menjada en marxa, així no se'n poden obrir dues alhora.
 - **Bolquers**: pipí (normal / fosc), caca i el seu color, amb un avís per als colors que volen dir "truca al pediatre".
 - **Extres**: vòmit, mocs, temperatura, plor fort, bany, notes lliures. Un check diari de vitamina D.
 - **Pesos** amb les corbes de pes per edat de l'OMS (nenes) a la pestanya Pediatre, i un resum dels últims 7 dies per

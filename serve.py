@@ -1,4 +1,4 @@
-# Nana: a shared, live baby log for two parents (feeds, nappies, notes, vitamin D, weights).
+# Nana: a shared, live log for caring for a newborn (feeds, nappies, notes, vitamin D, weights).
 # stdlib only, one SQLite file. There is no login: anyone who can reach it can read and change the log.
 #
 # Settings (environment): NANA_NAME (shown in the app, default "Nana"), NANA_PREFIX (URL path it lives under,
