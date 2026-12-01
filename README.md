@@ -1,65 +1,67 @@
 # Nana
 
-A small, shared, live baby log for the first year, made for two parents logging from two phones at 3 a.m.
-The interface is in Catalan.
+Un registre del nadó petit, compartit i en directe, per al primer any. Fet perquè dos pares hi apuntin des de dos
+mòbils a les 3 de la matinada.
 
 <table>
 <tr>
-<td><img src="screenshots/home.png" width="220" alt="Ara: last feed, today's counts, quick actions"></td>
-<td><img src="screenshots/feed.png" width="220" alt="A feed running: breast and posture"></td>
-<td><img src="screenshots/nappy.png" width="220" alt="Logging a nappy"></td>
-<td><img src="screenshots/night.png" width="220" alt="Night mode"></td>
+<td><img src="screenshots/home.png" width="220" alt="Ara: última menjada, recomptes d'avui, accions ràpides"></td>
+<td><img src="screenshots/feed.png" width="220" alt="Una menjada en marxa: pit i postura"></td>
+<td><img src="screenshots/nappy.png" width="220" alt="Apuntar un bolquer"></td>
+<td><img src="screenshots/night.png" width="220" alt="Mode nit"></td>
 </tr>
 <tr>
-<td><img src="screenshots/days.png" width="220" alt="History by day"></td>
-<td><img src="screenshots/charts.png" width="220" alt="Charts: feeds, durations, nappies per day"></td>
-<td><img src="screenshots/pediatre.png" width="220" alt="Pediatre: weights against WHO curves, last 7 days"></td>
+<td><img src="screenshots/days.png" width="220" alt="Historial per dies"></td>
+<td><img src="screenshots/charts.png" width="220" alt="Gràfics: menjades, durada i bolquers per dia"></td>
+<td><img src="screenshots/pediatre.png" width="220" alt="Pediatre: pesos amb les corbes de l'OMS, últims 7 dies"></td>
 <td></td>
 </tr>
 </table>
 
-<sub>Screenshots use made-up data.</sub>
+<sub>Les captures són amb dades inventades.</sub>
 
-## What it does
+## Què fa
 
-- **Feeds**: start / switch / stop with one tap, which breast and posture (normal, estirada, rugby), and "toca Dreta"
-  for the next one. The server owns the running feed, so two phones can never open two feeds.
-- **Nappies**: pee (normal / dark), poo and its colour, with a warning for colours that mean "call the paediatrician".
-- **Extras**: vomit, mocs, temperature, crying fit, bath, free notes. A daily vitamin D tick.
-- **Weights** against the WHO girls' weight-for-age curves (Pediatre tab), plus a 7-day summary to show the paediatrician.
-  The birth weight entry dates the baby's age, and every age rule (nappy targets, the "desperta-la" reminder in the
-  first weeks, review cards) reads it.
-- **Night mode** on its own from 21 to 07 h. Live sync between phones; readable offline.
-- Installable as an app (PWA). On Android, long-press the icon for "Comença" / "Atura". Two endpoints for phone
-  automations: `POST api/feed/start {"side":"next"}` and `POST api/feed/stop {}`.
+- **Menjades**: començar / canviar / aturar amb un toc, quin pit i quina postura (normal, estirada, rugby), i "toca
+  Dreta" per a la següent. El servidor porta la menjada en marxa, així dos mòbils no en poden obrir dues alhora.
+- **Bolquers**: pipí (normal / fosc), caca i el seu color, amb un avís per als colors que volen dir "truca al pediatre".
+- **Extres**: vòmit, mocs, temperatura, plor fort, bany, notes lliures. Un check diari de vitamina D.
+- **Pesos** amb les corbes de pes per edat de l'OMS (nenes) a la pestanya Pediatre, i un resum dels últims 7 dies per
+  ensenyar al pediatre. El pes de naixement marca l'edat del nadó, i totes les regles per edat (objectius de bolquers,
+  el "desperta-la" de les primeres setmanes, les targetes de revisió) en depenen.
+- **Mode nit** automàtic de 21 a 07 h. Sincronització en directe entre mòbils; es pot llegir sense connexió.
+- S'instal·la com una app (PWA). A Android, mantén premuda la icona per a "Comença" / "Atura". Dos endpoints per a
+  automatitzacions del mòbil: `POST api/feed/start {"side":"next"}` i `POST api/feed/stop {}`.
 
-It is not medical advice: the hints follow common guidance and say "ask your paediatrician" where it matters.
+No és consell mèdic: les indicacions segueixen pautes habituals i diuen "pregunta al pediatre" quan cal.
 
-## Run it
+## Com fer-la anar
 
-Python 3.9+ and nothing else (standard library, one SQLite file). No build step.
+Python 3.9+ i res més (biblioteca estàndard, un fitxer SQLite). Sense compilació.
 
 ```sh
 python3 serve.py            # http://127.0.0.1:8141/
 ```
 
-| Variable      | Default     | What                                                      |
-|---------------|-------------|-----------------------------------------------------------|
-| `NANA_NAME`   | `Nana`      | the name shown in the app and on the home screen          |
-| `NANA_PREFIX` | (none)      | a URL path to live under, e.g. `/nana`                    |
-| `NANA_HOST`   | `127.0.0.1` | address to bind                                           |
-| `NANA_PORT`   | `8141`      | port                                                      |
-| `NANA_DATA`   | `./data`    | where `nana.db` and the daily backups (last 60) are kept  |
+| Variable      | Per defecte | Què                                                          |
+|---------------|-------------|--------------------------------------------------------------|
+| `NANA_NAME`   | `Nana`      | el nom que surt a l'app i a la pantalla d'inici              |
+| `NANA_PREFIX` | (cap)       | una ruta on viure, p. ex. `/nana`                            |
+| `NANA_HOST`   | `127.0.0.1` | adreça on escoltar                                           |
+| `NANA_PORT`   | `8141`      | port                                                         |
+| `NANA_DATA`   | `./data`    | on es guarden `nana.db` i les còpies diàries (les últimes 60) |
 
-There is no login: anyone who can reach the server can read and change the log.
+No hi ha inici de sessió: qualsevol que arribi al servidor pot llegir i canviar el registre.
 
-## Hacking
+## Per contribuir
 
-- `serve.py`: the API and the rules for writes (events: feed, diaper, note, vitd, weight; see the comment at the top).
-- `www/app.js`: the whole UI. `www/who.js`: the WHO LMS table.
-- Try changes on a throwaway log, never a real one: `NANA_DATA=$(mktemp -d) NANA_PORT=8142 python3 serve.py`.
-- Ideas welcome: the boys' WHO table, English strings, bottle feeds, sleep.
+- `serve.py`: l'API i les regles de les escriptures (esdeveniments: feed, diaper, note, vitd, weight; mira el comentari
+  de dalt de tot).
+- `www/app.js`: tota la interfície. `www/who.js`: la taula LMS de l'OMS.
+- Prova els canvis amb un registre d'usar i llençar, mai amb un de real:
+  `NANA_DATA=$(mktemp -d) NANA_PORT=8142 python3 serve.py`.
+- Idees benvingudes: la taula de l'OMS per a nens, textos en anglès, biberons, son.
 
-## License
+## Llicència
 
 MIT
