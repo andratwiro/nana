@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<script>if (!location.pathname.endsWith("/") && !location.pathname.endsWith(".html")) location.replace(location.pathname + "/" + location.search);</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>{{NAME}}</title>
+<meta name="theme-color" content="#fbf6f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1b1715" media="(prefers-color-scheme: dark)">
+<script>try { const p = JSON.parse(localStorage.getItem("nana-night") || "null"), h = new Date().getHours();
+  if (p && p.until > Date.now() ? p.m === "on" : (h >= 21 || h < 7)) document.documentElement.dataset.night = "1"; } catch {}</script>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="{{NAME}}">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <h1>{{NAME}} <small id="age" class="age"></small></h1>
+  <button id="nightBtn" class="nightbtn" aria-label="Mode nit">🌙</button>
+  <nav class="tabs">
+    <button data-tab="ara" class="on">Ara</button>
+    <button data-tab="hist">Historial</button>
+  </nav>
+  <span id="net" class="net" hidden>sense connexió</span>
+</header>
+
+<main id="ara" class="tab">
+  <section class="glance">
+    <div id="review" class="review" hidden></div>
+    <div id="lastfeed" class="lastfeed"></div>
+    <div id="wakeby" class="wakeby" hidden></div>
+    <div class="counts">
+      <div class="count"><b id="cFeeds">0</b><span></span><small>menjades</small></div>
+      <div class="count"><b id="cPees">0</b><span id="tPees">/6</span><small>pipís</small></div>
+      <div class="count"><b id="cPoos">0</b><span id="tPoos"></span><small>caques</small></div>
+    </div>
+    <button id="vitd" class="vitd">Vitamina D</button>
+  </section>
+
+  <section class="tiles">
+    <button id="tFeed" class="tile feed"><span class="ic">🤱</span><b>Menjada</b><small id="tFeedSub"></small></button>
+    <button id="tDiaper" class="tile"><span class="ic">🧷</span><b>Bolquer</b><small id="tDiaperSub"></small></button>
+    <button id="tExtra" class="tile"><span class="ic">✍️</span><b>Extra</b><small>vòmit, mocs, febre…</small></button>
+  </section>
+
+  <section class="card">
+    <h2>Avui</h2>
+    <ol id="today" class="timeline"></ol>
+  </section>
+</main>
+
+<main id="hist" class="tab" hidden>
+  <nav class="subtabs">
+    <button data-sub="days" class="on">Dies</button>
+    <button data-sub="charts">Gràfics</button>
+    <button data-sub="ped">Pediatre</button>
+  </nav>
+  <section id="days" class="sub"></section>
+  <section id="charts" class="sub" hidden></section>
+  <section id="ped" class="sub" hidden></section>
+</main>
+
+
+<div id="dock" class="dock" hidden>
+  <div class="mini" id="dockMini">
+    <span class="pulse"></span>
+    <div class="mt"><b id="dTimer">0:00</b><small id="dSeg"></small></div>
+    <button id="dStopMini" class="stopmini">Atura</button>
+  </div>
+  <div class="full" id="dockFull">
+    <button class="grip" id="dockClose" aria-label="Amaga"></button>
+    <div class="feedhead">
+      <div><small>Menjant</small><div id="ftimer" class="timer">0:00</div></div>
+      <div class="segnow" id="segnow"></div>
+    </div>
+    <div id="stale" class="stale" hidden>
+      Fa més d'una hora. Encara menjant? <button id="staleFix">Ha acabat abans</button>
+    </div>
+    <div class="label">Pit</div>
+    <div class="seg2" id="fSide">
+      <button data-side="L">Esquerra</button><button data-side="R">Dreta</button>
+    </div>
+    <div class="label">Postura</div>
+    <div class="seg3" id="fPos">
+      <button data-pos="normal">Normal</button><button data-pos="estirada">Estirada</button><button data-pos="rugby">Rugby</button>
+    </div>
+    <button id="fStop" class="big stop">Atura</button>
+  </div>
+</div>
+<div id="scrim" class="scrim" hidden></div>
+<div id="sheet" class="sheet" hidden></div>
+<div id="toast" class="toast" hidden></div>
+
+<script src="who.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

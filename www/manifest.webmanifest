@@ -1,0 +1,19 @@
+{
+  "name": "{{NAME}}",
+  "short_name": "{{NAME}}",
+  "lang": "ca",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbf6f1",
+  "theme_color": "#fbf6f1",
+  "shortcuts": [
+    { "name": "Comença menjada", "short_name": "Comença", "url": "./?do=feed", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Atura menjada", "short_name": "Atura", "url": "./?do=stop", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+  ],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
