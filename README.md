@@ -49,6 +49,7 @@ python3 serve.py            # http://127.0.0.1:8141/
 | `NANA_HOST`   | `127.0.0.1` | adreça on escoltar                                           |
 | `NANA_PORT`   | `8141`      | port                                                         |
 | `NANA_DATA`   | `./data`    | on es guarden `nana.db` i les còpies diàries (les últimes 60) |
+| `NANA_AVATAR` | (cap)       | una carpeta fora del repo amb la teva `avatar.png` (surt a dalt en lloc del nom) i/o `icon-180.png`, `icon-192.png`, `icon-512.png` (la icona de l'app) |
 
 No hi ha inici de sessió: qualsevol que arribi al servidor pot llegir i canviar el registre.
 

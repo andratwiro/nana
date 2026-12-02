@@ -24,7 +24,8 @@ button { font: inherit; color: inherit; border: 0; background: var(--btn); borde
 button:active { transform: scale(.97); }
 button.on { background: var(--btn-on); color: var(--btn-on-ink); }
 input, textarea { font: inherit; color: var(--ink); background: var(--btn); border: 0; border-radius: 12px; padding: 12px; width: 100%; -webkit-user-select: text; user-select: text; }
-h1 { font-size: 22px; margin: 0; letter-spacing: -.01em; }
+h1 { font-size: 22px; margin: 0; letter-spacing: -.01em; display: flex; align-items: center; gap: 6px; }
+h1 .avatar { width: 40px; height: 40px; border-radius: 50%; display: block; object-fit: cover; }
 h2 { font-size: 15px; margin: 0 0 10px; color: var(--mute); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
 
 .top { display: flex; align-items: center; gap: 12px; padding: 12px 16px 6px; position: sticky; top: 0; background: var(--bg); z-index: 5; }
@@ -185,7 +186,7 @@ body.has-dock main.tab { padding-bottom: 96px; }
   --pee: #7d5f1c; --poo: #5a3a26; --ok: #a07a30; --warn: #d0452a; --warn-soft: #2a0d07;
   --btn: #1a0e08; --btn-on: #b8693a; --btn-on-ink: #000;
 }
-:root[data-night="1"] .ic, :root[data-night="1"] .sw, :root[data-night="1"] .dot { filter: brightness(.5) sepia(.7); }
+:root[data-night="1"] .ic, :root[data-night="1"] .sw, :root[data-night="1"] .dot, :root[data-night="1"] .avatar { filter: brightness(.5) sepia(.7); }
 :root[data-night="1"] .card, :root[data-night="1"] .tile, :root[data-night="1"] .tabs button.on { box-shadow: none; }
 :root[data-night="1"] .toast, :root[data-night="1"] .dock .mini { box-shadow: none; }
 .nightbtn { background: transparent; padding: 4px 6px; font-size: 20px; margin-left: 4px; order: 3; }

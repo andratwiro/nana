@@ -2,7 +2,8 @@
 # stdlib only, one SQLite file. There is no login: anyone who can reach it can read and change the log.
 #
 # Settings (environment): NANA_NAME (shown in the app, default "Nana"), NANA_PREFIX (URL path it lives under,
-# e.g. "/nana"; default none), NANA_HOST (default 127.0.0.1), NANA_PORT (default 8141), NANA_DATA (default ./data).
+# e.g. "/nana"; default none), NANA_HOST (default 127.0.0.1), NANA_PORT (default 8141), NANA_DATA (default ./data),
+# NANA_AVATAR (a folder outside the repo with your own avatar.png and/or icon-180/192/512.png; default none).
 #
 # Events: {id, kind: feed|diaper|note|vitd|weight, start (ms epoch), end (ms|null), data (json)}.
 #   feed.data   = {segs: [{t, side: L|R, pos: normal|estirada|rugby}]}   end null = feeding now
@@ -22,6 +23,12 @@ PORT = int(os.environ.get("NANA_PORT", "8141"))
 HOST = os.environ.get("NANA_HOST", "127.0.0.1")
 PREFIX = os.environ.get("NANA_PREFIX", "").rstrip("/")
 NAME = os.environ.get("NANA_NAME", "Nana")
+AVATAR = os.environ.get("NANA_AVATAR", "")
+OWN = {"avatar.png", "icon-180.png", "icon-192.png", "icon-512.png"}  # what NANA_AVATAR may replace
+
+def own(name):  # the NANA_AVATAR copy of a picture, if there is one
+    f = os.path.join(AVATAR, name)
+    return f if AVATAR and name in OWN and os.path.isfile(f) else None
 os.makedirs(os.path.join(DATA, "backups"), exist_ok=True)
 DB = os.path.join(DATA, "nana.db")
 
@@ -223,10 +230,14 @@ class H(BaseHTTPRequestHandler):
         if p == "/api/state": return self.send(200, state())
         if p == "/api/stream": return self.stream()
         if p == "/": p = "/index.html"
-        f = os.path.normpath(os.path.join(WWW, p.lstrip("/")))
-        if not f.startswith(WWW + os.sep) or not os.path.isfile(f) or "/." in p: return self.send(404, b"not found", "text/plain")
+        f = own(p.lstrip("/")) or os.path.normpath(os.path.join(WWW, p.lstrip("/")))
+        if not (f.startswith(WWW + os.sep) or own(p.lstrip("/"))) or not os.path.isfile(f) or "/." in p:
+            return self.send(404, b"not found", "text/plain")
         with open(f, "rb") as fh: data = fh.read()
-        if f.endswith(".html"): data = data.replace(b"{{NAME}}", html.escape(NAME).encode())  # the app's name: NANA_NAME
+        if f.endswith(".html"):  # the app's name: NANA_NAME; the header shows the avatar instead when there is one
+            name = html.escape(NAME)
+            head = f'<img class="avatar" src="avatar.png" alt="{name}">' if own("avatar.png") else name
+            data = data.replace(b"{{HEAD}}", head.encode()).replace(b"{{NAME}}", name.encode())
         elif f.endswith(".webmanifest"): data = data.replace(b"{{NAME}}", json.dumps(NAME)[1:-1].encode())
         self.send(200, data, TYPES.get(os.path.splitext(f)[1], "application/octet-stream"))
 
