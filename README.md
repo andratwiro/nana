@@ -25,7 +25,8 @@ Un registre compartit i en directe per cuidar un nadó acabat de néixer.
   Dreta" per a la següent. El servidor porta la menjada en marxa, així no se'n poden obrir dues alhora.
 - **Bolquers**: pipí (normal / fosc), caca i el seu color, amb un avís per als colors que volen dir "truca al pediatre".
 - **Extres**: vòmit, mocs, temperatura, plor fort, bany, notes lliures. Un check diari de vitamina D.
-- **Pesos** amb les corbes de pes per edat de l'OMS (nenes) a la pestanya Pediatre, i un resum dels últims 7 dies per
+- **Pes i talla** amb les corbes de l'OMS per edat (nenes) a la pestanya Pediatre. Tocant el nom (o l'avatar) a dalt
+  surt l'últim pes i l'última talla amb el percentil, i dos botons per apuntar-ne de nous. A Pediatre també hi ha un resum dels últims 7 dies per
   ensenyar al pediatre. El pes de naixement marca l'edat del nadó, i totes les regles per edat (objectius de bolquers,
   el "desperta-la" de les primeres setmanes, les targetes de revisió) en depenen.
 - **Mode nit** automàtic de 21 a 07 h. Sincronització en directe entre mòbils; es pot llegir sense connexió.
@@ -57,7 +58,7 @@ No hi ha inici de sessió: qualsevol que arribi al servidor pot llegir i canviar
 
 - `serve.py`: l'API i les regles de les escriptures (esdeveniments: feed, diaper, note, vitd, weight; mira el comentari
   de dalt de tot).
-- `www/app.js`: tota la interfície. `www/who.js`: la taula LMS de l'OMS.
+- `www/app.js`: tota la interfície. `www/who.js`: les taules LMS de l'OMS (pes i talla).
 - Prova els canvis amb un registre d'usar i llençar, mai amb un de real:
   `NANA_DATA=$(mktemp -d) NANA_PORT=8142 python3 serve.py`.
 - Idees benvingudes: la taula de l'OMS per a nens, textos en anglès, biberons, son.

@@ -223,3 +223,9 @@ body.has-dock main.tab { padding-bottom: 96px; }
 .colors .warnc.on { color: var(--btn-on-ink); }
 .wakeby { cursor: pointer; }
 .wakeby small { display: block; font-size: 13px; font-weight: 400; opacity: .8; margin-top: 2px; }
+.top h1 { cursor: pointer; }
+.meas { display: flex; align-items: center; gap: 12px; padding: 12px 2px; border-top: 1px solid var(--line); }
+.meas .ic { font-size: 28px; }
+.meas small { display: block; color: var(--mute); font-size: 13px; }
+.meas b { font-size: 24px; font-variant-numeric: tabular-nums; margin-right: 8px; }
+.meas .mute { font-size: 14px; }

@@ -1,16 +1,17 @@
-# Nana: a shared, live log for caring for a newborn (feeds, nappies, notes, vitamin D, weights).
+# Nana: a shared, live log for caring for a newborn (feeds, nappies, notes, vitamin D, weights, heights).
 # stdlib only, one SQLite file. There is no login: anyone who can reach it can read and change the log.
 #
 # Settings (environment): NANA_NAME (shown in the app, default "Nana"), NANA_PREFIX (URL path it lives under,
 # e.g. "/nana"; default none), NANA_HOST (default 127.0.0.1), NANA_PORT (default 8141), NANA_DATA (default ./data),
 # NANA_AVATAR (a folder outside the repo with your own avatar.png and/or icon-180/192/512.png; default none).
 #
-# Events: {id, kind: feed|diaper|note|vitd|weight, start (ms epoch), end (ms|null), data (json)}.
+# Events: {id, kind: feed|diaper|note|vitd|weight|height, start (ms epoch), end (ms|null), data (json)}.
 #   feed.data   = {segs: [{t, side: L|R, pos: normal|estirada|rugby}]}   end null = feeding now
 #   diaper.data = {pee: bool, poo: bool, pee_dark?: bool, color?: str, note?: str}
 #   note.data   = {tags: [str], temp?: number, text?: str}
 #   vitd.data   = {}
 #   weight.data = {g: grams, birth?: true, where?: str}   start = when weighed; the ONE birth entry dates the baby's age
+#   height.data = {cm: number (0.1 cm), where?: str}      length lying down, as the pediatrician measures it
 # POST api/feed/start {"side": "next"} picks the other side from the last feed (phone shortcuts, Siri).
 # Live: GET /api/stream is SSE; every write bumps a version and each client refetches /api/state.
 import html, json, os, sqlite3, threading, time, shutil, uuid, glob
@@ -47,7 +48,7 @@ with db() as c:
                  end INTEGER, data TEXT NOT NULL DEFAULT '{}', created INTEGER NOT NULL, updated INTEGER NOT NULL)""")
     c.execute("CREATE INDEX IF NOT EXISTS ev_start ON events(start)")
 
-KINDS = {"feed", "diaper", "note", "vitd", "weight"}
+KINDS = {"feed", "diaper", "note", "vitd", "weight", "height"}
 SIDES = {"L", "R"}
 POSES = {"normal", "estirada", "rugby"}
 
@@ -108,6 +109,12 @@ def check_data(kind, d):
         if not isinstance(g, (int, float)) or not 1000 <= g <= 25000: raise Bad("weight in grams, 1000-25000")
         o = {"g": int(g)}
         if d.get("birth"): o["birth"] = True
+        if isinstance(d.get("where"), str) and d["where"].strip(): o["where"] = d["where"].strip()[:60]
+        return o
+    if kind == "height":
+        cm = d.get("cm")
+        if not isinstance(cm, (int, float)) or isinstance(cm, bool) or not 30 <= cm <= 130: raise Bad("height in cm, 30-130")
+        o = {"cm": round(float(cm), 1)}
         if isinstance(d.get("where"), str) and d["where"].strip(): o["where"] = d["where"].strip()[:60]
         return o
     return {}

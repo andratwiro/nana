@@ -82,17 +82,20 @@ function regainedAt() {
   return weights().find(w => !w.data.birth && w.start > b.start && w.data.g >= b.data.g) || null;
 }
 const kg = g => (g / 1000).toLocaleString("ca-ES", { minimumFractionDigits: 3, maximumFractionDigits: 3 }) + " kg";
-// WHO weight-for-age (girls), LMS interpolated by day
-function lms(day) {
-  const T = WHO_WFA_GIRLS; if (day <= 0) return T[0].slice(1);
+const heights = () => S.events.filter(e => e.kind === "height").sort((a, b) => a.start - b.start);
+const cm = v => v.toLocaleString("ca-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " cm";
+// WHO weight-for-age / length-for-age (girls), LMS interpolated by day
+function lms(day, T = WHO_WFA_GIRLS) {
+  if (day <= 0) return T[0].slice(1);
   for (let i = 1; i < T.length; i++) if (T[i][0] >= day) {
     const [d0, ...a] = T[i - 1], [d1, ...b] = T[i], f = (day - d0) / (d1 - d0);
     return a.map((x, j) => x + (b[j] - x) * f);
   }
   return T[T.length - 1].slice(1);
 }
-const zOf = (kgv, day) => { const [L, M, Sx] = lms(day); return (Math.pow(kgv / M, L) - 1) / (L * Sx); };
-const kgAt = (z, day) => { const [L, M, Sx] = lms(day); return M * Math.pow(1 + L * Sx * z, 1 / L); };
+const zOf = (v, day, T) => { const [L, M, Sx] = lms(day, T); return (Math.pow(v / M, L) - 1) / (L * Sx); };
+const kgAt = (z, day, T) => { const [L, M, Sx] = lms(day, T); return M * Math.pow(1 + L * Sx * z, 1 / L); };
+const pctl = (v, t, T) => { const d = ageDays(t); return d != null && d >= 0 && d <= 730 ? Math.round(cdf(zOf(v, d, T)) * 100) : null; };
 function cdf(z) { const t = 1 / (1 + 0.2316419 * Math.abs(z)), d = 0.3989423 * Math.exp(-z * z / 2);
   const p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return z > 0 ? 1 - p : p; }
 // the app's review moments: a card on the home screen at each one, until "Fet" on that phone
@@ -248,6 +251,7 @@ function describe(e) {
   }
   if (e.kind === "vitd") return { w: "💊 Vitamina D", d: "" };
   if (e.kind === "weight") return { w: `${e.data.birth ? "👶 Naixement" : "⚖️ Pes"} · ${kg(e.data.g)}`, d: e.data.where ? esc(e.data.where) : "" };
+  if (e.kind === "height") return { w: `📏 Talla · ${cm(e.data.cm)}`, d: e.data.where ? esc(e.data.where) : "" };
   return { w: e.kind, d: "" };
 }
 function li(e) {
@@ -407,6 +411,7 @@ function editEvent(id, stale) {
   if (e.kind === "diaper") return diaperSheet(id, false);
   if (e.kind === "note") return noteSheet(id);
   if (e.kind === "weight") return weightSheet(id);
+  if (e.kind === "height") return heightSheet(id);
   if (e.kind === "vitd") {
     openSheet(`<h3>💊 Vitamina D</h3>${timeRow(e)}<div class="actions"><button class="danger" id="del">Esborra</button><button class="primary" id="ok">Desa</button></div>`);
     $("#del").onclick = () => { api(`api/events/${id}`, { delete: true }); closeSheet(); };
@@ -482,26 +487,28 @@ function weightCard() {
     if (days >= 0.5) lines.push(`${Math.round((lastW.data.g - prev.data.g) / days)} g/dia des del ${dayName(prev.start)}`); }
   const rg = regainedAt();
   if (rg) lines.push(`✓ Ha recuperat el pes de naixement (${ageLabel((rg.start - b.start) / DAY)})`);
-  if (ad != null && ad <= 730) lines.push(`percentil ≈ ${Math.round(cdf(zOf(lastW.data.g / 1000, ad)) * 100)} (OMS, nenes)`);
+  const pw = pctl(lastW.data.g / 1000, lastW.start);
+  if (pw != null) lines.push(`percentil ≈ ${pw} (OMS, nenes)`);
   return `<div class="card"><h2>Pes</h2>
     <div class="wt"><b>${kg(lastW.data.g)}</b><span class="mute">${dayName(lastW.start)}${ad != null ? ` · ${ageLabel(ad)}` : ""}</span></div>
     ${lines.map(l => `<div class="mute">${l}</div>`).join("")}
-    ${b ? weightChart(ws, b) : `<p class="mute">Afegeix el pes de naixement per veure la corba.</p>`}
+    ${b ? growthChart(ws.map(w => [(w.start - b.start) / DAY, w.data.g / 1000]), WHO_WFA_GIRLS, { step: .5, dp: 1, base: b.data.g / 1000 }) : `<p class="mute">Afegeix el pes de naixement per veure la corba.</p>`}
     <ul class="wlist">${[...ws].reverse().map(w => `<li data-w="${w.id}"><span>${w.data.birth ? "👶 " : ""}${kg(w.data.g)}</span><span>${dayName(w.start)}${b && w !== b ? ` · ${ageLabel((w.start - b.start) / DAY)}` : ""}${w.data.where ? ` · ${esc(w.data.where)}` : ""}</span></li>`).join("")}</ul>
     <button class="addw" id="addW">＋ Afegeix un pes</button></div>`;
 }
-function weightChart(ws, b) {
+// a measure over age on the WHO curves (P3–P97 band, P15/P85, median); pts = [[age days, value]]
+function growthChart(pts, T, o) {
+  const kgAt_ = (z, d) => kgAt(z, d, T);
   const W = 340, H = 180, l = 30, r = 6, top = 8, bot = 20;
-  const pts = ws.map(w => [(w.start - b.start) / DAY, w.data.g / 1000]);
   const maxD = Math.min(730, Math.max(28, Math.ceil((pts[pts.length - 1][0] + 14) / 7) * 7));
   const step = maxD <= 120 ? 1 : 7, ds = []; for (let d = 0; d <= maxD; d += step) ds.push(d);
-  const lo = Math.min(kgAt(-1.881, 0), ...pts.map(p => p[1])) - .1, hi = Math.max(kgAt(1.881, maxD), ...pts.map(p => p[1])) + .1;
+  const lo = Math.min(kgAt_(-1.881, 0), ...pts.map(p => p[1])) - o.step / 5, hi = Math.max(kgAt_(1.881, maxD), ...pts.map(p => p[1])) + o.step / 5;
   const x = d => l + d / maxD * (W - l - r), y = v => top + (hi - v) / (hi - lo) * (H - top - bot);
-  const line = z => ds.map((d, i) => `${i ? "L" : "M"}${x(d).toFixed(1)},${y(kgAt(z, d)).toFixed(1)}`).join("");
-  const band = line(-1.881) + ds.slice().reverse().map(d => `L${x(d).toFixed(1)},${y(kgAt(1.881, d)).toFixed(1)}`).join("") + "Z";
+  const line = z => ds.map((d, i) => `${i ? "L" : "M"}${x(d).toFixed(1)},${y(kgAt_(z, d)).toFixed(1)}`).join("");
+  const band = line(-1.881) + ds.slice().reverse().map(d => `L${x(d).toFixed(1)},${y(kgAt_(1.881, d)).toFixed(1)}`).join("") + "Z";
   let g = `<path class="band" d="${band}"/><path class="pc" d="${line(-1.036)}"/><path class="pc" d="${line(1.036)}"/><path class="p50" d="${line(0)}"/>`;
-  g += `<line x1="${l}" x2="${W - r}" y1="${y(b.data.g / 1000)}" y2="${y(b.data.g / 1000)}" stroke="var(--accent)" stroke-dasharray="3 3" opacity=".6"/>`;
-  for (let v = Math.ceil(lo * 2) / 2; v <= hi; v += .5) g += `<text x="2" y="${y(v) + 3}">${v.toFixed(1)}</text>`;
+  if (o.base != null) g += `<line x1="${l}" x2="${W - r}" y1="${y(o.base)}" y2="${y(o.base)}" stroke="var(--accent)" stroke-dasharray="3 3" opacity=".6"/>`;
+  for (let v = Math.ceil(lo / o.step) * o.step; v <= hi; v += o.step) g += `<text x="2" y="${y(v) + 3}">${v.toFixed(o.dp)}</text>`;
   const tick = maxD <= 42 ? 7 : maxD <= 182 ? 28 : 91;
   for (let d = 0; d <= maxD; d += tick) g += `<text x="${x(d)}" y="${H - 5}" text-anchor="middle">${d < 91 ? (d / 7) + "s" : Math.round(d / 30.4) + "m"}</text>`;
   g += `<path class="wl" d="${pts.map((p, i) => `${i ? "L" : "M"}${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join("")}"/>`;
@@ -509,10 +516,78 @@ function weightChart(ws, b) {
   return `<div class="chart" style="padding:8px 0 0;box-shadow:none"><svg viewBox="0 0 ${W} ${H}" role="img">${g}</svg>
     <div class="legend"><span><i style="background:var(--soft)"></i>OMS P3–P97</span><span><i style="background:var(--mute)"></i>mitjana</span><span><i style="background:var(--accent)"></i>${esc(document.title)}</span></div></div>`;
 }
+
+// ---------- height (talla) ----------
+function heightSheet(id) {
+  const e = id ? S.events.find(x => x.id === id) : null;
+  openSheet(`
+    <h3>${e ? "📏 Talla" : "📏 Nova talla"}</h3>
+    <div class="label">Talla (cm)</div>
+    <div class="row"><input id="hc" type="text" inputmode="decimal" placeholder="p. ex. 52,5" value="${e ? String(e.data.cm).replace(".", ",") : ""}"></div>
+    <div class="label">Quan</div>
+    <div class="row"><input id="hd" type="datetime-local" value="${toLocalInput(e ? e.start : now())}"></div>
+    <div class="label">On (opcional)</div>
+    <div class="row"><input id="hw" type="text" placeholder="CAP, hospital, casa…" value="${esc(e?.data.where || "")}"></div>
+    <div class="actions">
+      <button class="danger" id="del">${e ? "Esborra" : "Cancel·la"}</button>
+      <button class="primary" id="ok">Desa</button>
+    </div>`);
+  if (!e) setTimeout(() => $("#hc").focus(), 250);
+  $("#del").onclick = () => { if (e && confirm("Esborrar aquesta talla?")) api(`api/events/${id}`, { delete: true }); closeSheet(); };
+  $("#ok").onclick = async () => {
+    const v = parseFloat(($("#hc").value || "").replace(",", ".").replace(/[^0-9.]/g, ""));
+    if (!(v >= 30 && v <= 130)) { toast("Escriu la talla en cm, p. ex. 52,5"); return; }
+    const data = { cm: Math.round(v * 10) / 10, where: $("#hw").value.trim() }, start = fromLocalInput($("#hd").value);
+    const j = e ? await api(`api/events/${id}`, { data, start }) : await api("api/events", { kind: "height", data, start });
+    if (j) closeSheet();
+  };
+}
+function heightCard() {
+  const hs = heights(), b = birth();
+  if (!hs.length) return `<div class="card"><h2>Talla</h2><p class="mute">Encara cap talla. Apunta la del CAP o l'hospital.</p><button class="addw" id="addH">＋ Afegeix una talla</button></div>`;
+  const last = hs[hs.length - 1], prev = hs[hs.length - 2], ad = ageDays(last.start), lines = [];
+  if (prev) { const d = last.data.cm - prev.data.cm; lines.push(`${d >= 0 ? "+" : "−"}${cm(Math.abs(d))} des del ${dayName(prev.start)}`); }
+  const p = pctl(last.data.cm, last.start, WHO_LFA_GIRLS);
+  if (p != null) lines.push(`percentil ≈ ${p} (OMS, nenes)`);
+  const pts = b ? hs.map(h => [(h.start - b.start) / DAY, h.data.cm]).filter(x => x[0] >= 0) : [];
+  return `<div class="card"><h2>Talla</h2>
+    <div class="wt"><b>${cm(last.data.cm)}</b><span class="mute">${dayName(last.start)}${ad != null ? ` · ${ageLabel(ad)}` : ""}</span></div>
+    ${lines.map(l => `<div class="mute">${l}</div>`).join("")}
+    ${pts.length ? growthChart(pts, WHO_LFA_GIRLS, { step: 2, dp: 0 }) : ""}
+    <ul class="wlist">${[...hs].reverse().map(h => `<li data-h="${h.id}"><span>${cm(h.data.cm)}</span><span>${dayName(h.start)}${b ? ` · ${ageLabel((h.start - b.start) / DAY)}` : ""}${h.data.where ? ` · ${esc(h.data.where)}` : ""}</span></li>`).join("")}</ul>
+    <button class="addw" id="addH">＋ Afegeix una talla</button></div>`;
+}
+
+// ---------- tap the name / avatar: her measures at a glance ----------
+function measuresSheet() {
+  const w = weights().pop(), h = heights().pop();
+  const row = (ic, label, val, e, T, v) => {
+    const p = e ? pctl(v, e.start, T) : null;
+    return `<div class="meas"><span class="ic">${ic}</span><div><small>${label}</small><b>${e ? val : "–"}</b>
+      <span class="mute">${e ? `${dayName(e.start)}${p != null ? ` · percentil ≈ ${p}` : ""}` : "encara cap"}</span></div></div>`;
+  };
+  openSheet(`
+    <h3>${esc(document.title)}${ageLabel(ageDays(now())) ? ` <span class="mute">· ${ageLabel(ageDays(now()))}</span>` : ""}</h3>
+    ${row("⚖️", "Pes", w && kg(w.data.g), w, WHO_WFA_GIRLS, w && w.data.g / 1000)}
+    ${row("📏", "Talla", h && cm(h.data.cm), h, WHO_LFA_GIRLS, h && h.data.cm)}
+    <div class="actions">
+      <button class="primary" id="mW">＋ Pes</button>
+      <button class="primary" id="mH">＋ Talla</button>
+    </div>
+    <button class="addw" id="mAll">Corbes i historial a Pediatre</button>`);
+  $("#mW").onclick = () => weightSheet(null);
+  $("#mH").onclick = () => heightSheet(null);
+  $("#mAll").onclick = () => { closeSheet();
+    $(".tabs [data-tab='hist']").click(); $(".subtabs [data-sub='ped']").click(); };
+}
+$(".top h1").onclick = measuresSheet;
+
 $("#wakeby").onclick = () => weightSheet(null);
 $("#ped").addEventListener("click", ev => {
   if (ev.target.closest("#addW")) return weightSheet(null);
-  const w = ev.target.closest("[data-w]"); if (w) weightSheet(w.dataset.w);
+  if (ev.target.closest("#addH")) return heightSheet(null);
+  const w = ev.target.closest("[data-w]"); if (w) return weightSheet(w.dataset.w);
+  const h = ev.target.closest("[data-h]"); if (h) heightSheet(h.dataset.h);
 });
 
 // ---------- sheet + toast ----------
@@ -603,7 +678,7 @@ function renderPed() {
   });
   const all = days.map(summary), totF = all.reduce((a, s) => a + s.feeds, 0), totFm = all.reduce((a, s) => a + s.feedMs, 0);
   const colors = {}; all.forEach(s => s.poColors.forEach(c => colors[c] = (colors[c] || 0) + 1));
-  $("#ped").innerHTML = weightCard() + `
+  $("#ped").innerHTML = weightCard() + heightCard() + `
     <div class="card"><h2>Últims 7 dies</h2>
       <p>${totF} menjades (${(totF / days.length).toFixed(1)}/dia), mitjana ${totF ? Math.round(totFm / totF / MIN) : 0} min ·
       ${all.reduce((a, s) => a + s.pees, 0)} pipís · ${all.reduce((a, s) => a + s.poos, 0)} caques${Object.keys(colors).length ? ` (${Object.entries(colors).map(([k, v]) => `${k} ${v}`).join(", ")})` : ""} ·
