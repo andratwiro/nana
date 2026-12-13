@@ -9,7 +9,8 @@
 const SLEEP_GUIDE = [
   { h: "Primer, la seguretat" },
   { id: "segur", t: "🛏️ Son segur, a cada son", li: [
-    "Sempre panxa amunt, en una superfície ferma i plana, sense res més al bressol: ni coixins, ni protectors, ni peluixos, ni mantes soltes.",
+    "Sempre panxa amunt, també a les migdiades, en una superfície ferma i plana, sense res més al bressol: ni coixins, ni protectors, ni peluixos, ni mantes soltes. De panxa avall, només desperta i vigilada.",
+    "Amb els peus tocant el peu del bressol, perquè no pugui lliscar cap avall.",
     "A la vostra habitació, en el seu bressol, com a mínim els 6 primers mesos. Després, on us vagi bé a vosaltres.",
     "Un bressol de colit (enganxat al vostre llit) és bo si està ben fixat, sense cap espai entre els dos matalassos i a la mateixa altura.",
     "Habitació a 16–20 °C, un sac de dormir de la seva mida en lloc de mantes, i sense barret a dins de casa. Si té el pit o el clatell suats, li sobra roba.",
@@ -21,8 +22,10 @@ const SLEEP_GUIDE = [
   { id: "llit", t: "🤱 Si us podeu adormir donant el pit", li: [
     "De nit és molt fàcil adormir-se mentre menja. El lloc més perillós de tots és el sofà o una butaca: mai.",
     "Si veieu que us podeu adormir, és menys perillós fer-ho al vostre llit preparat abans: matalàs ferm, sense coixins ni edredó a prop d'ella, lluny de forats entre el llit i la paret, i ningú més al llit (ni germans ni animals).",
+    "Ella panxa amunt, a l'altura del pit de la mare, mai entre els dos adults. Mai la deixeu sola en un llit d'adult, ni una estona.",
+    "Aquestes regles són per a nadons de pit. Si pren biberó, les guies diuen que dormi al seu propi espai, al costat del llit.",
     "Quan us desperteu, torneu-la al seu bressol, panxa amunt.",
-    "Mai compartir llit si algú del llit fuma, ha begut alcohol o ha pres medicaments que fan dormir, si va néixer prematura o amb poc pes, o si esteu molt esgotats.",
+    "Mai compartir llit si algú del llit fuma (encara que sigui fora de casa), si la mare va fumar durant l'embaràs, si algú ha begut alcohol o ha pres medicaments o drogues que fan dormir, si va néixer prematura (abans de les 37 setmanes) o amb poc pes (menys de 2,5 kg), si té febre o està malalta, o si esteu esgotats de manera extrema.",
     "L'Associació Espanyola de Pediatria desaconsella compartir llit els 3 primers mesos. Parleu-ne amb la llevadora: és una conversa normal i us ajudarà a fer-ho el més segur possible.",
   ], src: "AAP 2022, Lullaby Trust, UNICEF UK Baby Friendly, Academy of Breastfeeding Medicine (protocol 6), AEP" },
   { id: "fora", t: "🚗 Dormir fora del bressol", li: [
@@ -30,11 +33,20 @@ const SLEEP_GUIDE = [
     "A la motxilla o el fulard: ben enganxada a vosaltres, la cara sempre a la vista, prou a prop per fer-li un petó al cap, la barbeta lluny del pit, i l'esquena ben recolzada.",
   ], src: "AAP 2022, Lullaby Trust, UK Sling Consortium (TICKS)" },
   { id: "embolcall", t: "🌯 Embolcallar", li: [
-    "Ni l'AAP ni la Lullaby Trust el recomanen activament; si l'embolcalleu, només panxa amunt i amb condicions.",
+    "No és necessari, i no és del tot neutre: en una gran revisió, embolcallar augmentava el risc de mort sobtada en totes les postures, una mica panxa amunt (prop del doble) i molt de costat o panxa avall.",
+    "L'AAP i el NHS l'accepten amb condicions; Basis i la Lullaby Trust són més reticents. Si l'embolcalleu, només panxa amunt.",
     "Una tela fina, fins a les espatlles, i els malucs fluixos (les cames doblegades, mai estirades i estretes). Res més a sobre: ni manta ni barret.",
-    "Es deixa el primer dia que intenti girar-se, tingui l'edat que tingui. També si té febre.",
+    "Es deixa el primer dia que intenti girar-se, tingui l'edat que tingui. Mai si té febre o està malalta.",
     "Mai embolcallada si dorm al vostre llit.",
-  ], src: "AAP (HealthyChildren), Lullaby Trust" },
+  ], src: "Pease 2016 (Pediatrics, metaanàlisi), AAP (HealthyChildren), NHS, Lullaby Trust, Basis" },
+  { id: "urgent", t: "🚨 Urgències, sense esperar", li: [
+    "Menys de 3 mesos i febre de 38 °C o més: a urgències, sense esperar el pediatre.",
+    "Li costa respirar, s'enfonsa entre les costelles, fa pauses llargues o té els llavis blavosos: 112.",
+    "Molt difícil de despertar, molt flàccida, o un plor feble o agut que no és el seu: 112 o urgències.",
+    "Una erupció de taquetes que no desapareixen quan hi premeu un got, una convulsió, o la fontanel·la (el bonyet tou del cap) inflada: 112 o urgències.",
+    "No menja, massa adormida per mamar, menys bolquers molls, ho vomita tot: 061 o urgències.",
+    "Per a qualsevol dubte, a qualsevol hora: 061 Salut Respon.",
+  ], src: "NICE NG143 (febre en menors de 5 anys), NHS" },
   { id: "pediatre", t: "📞 Quan parlar amb la llevadora o el pediatre", li: [
     "Les primeres setmanes, si passa més de 4 hores de nit sense menjar abans de recuperar bé el pes, o si costa molt de despertar-la per menjar.",
     "Ronca la majoria de nits, fa pauses en la respiració o respira amb esforç dormint.",
@@ -48,6 +60,19 @@ const SLEEP_GUIDE = [
     "El ritme de dia i nit apareix cap a les 8–12 setmanes (melatonina i cortisol comencen a fer cicle).",
     "Hi ajuda: llum i vida normal de dia (sortir a fora), i de nit foscor, veu baixa i menjades tranquil·les.",
   ], src: "McGraw 1999, Joseph 2015, Harrison 2004" },
+  { id: "senyals", t: "🥱 Senyals de son", li: [
+    "Fixar-se en els seus senyals funciona millor que el rellotge.",
+    "Primers senyals: badalla, mira al buit, gira la cara, fa moviments més bruscos, es frega els ulls o les orelles.",
+    "Senyals tardans: plora, s'arqueja, costa de calmar. Si hi arribeu, primer calmar-la i després dormir.",
+    "Si fa sorolls o es mou dormint, espereu un moment abans d'agafar-la: sovint és son actiu i continua dormint.",
+    "\"Adormida però desperta\" és un consell molt repetit, però per sota dels 6 mesos l'efecte que s'ha trobat és petit o cap. Proveu-ho si funciona; si no, adormir-la al pit o als braços és igual de vàlid, i no crea cap \"mal hàbit\".",
+  ], src: "NHS, Raising Children Network, Basis" },
+  { id: "pit", t: "🍼 Menjar i dormir van junts", li: [
+    "Amb pit es desperten més sovint que amb biberó, perquè la llet materna es digereix més de pressa. És normal.",
+    "Tot i així, en un estudi amb 133 pares i mares de nadons de 3 mesos, els que donaven el pit de nit dormien uns 40–45 minuts més que els que donaven fórmula.",
+    "Un biberó de fórmula o cereals a la nit no allarga el son de manera clara, i els cereals al biberó no es recomanen.",
+    "Començar els sòlids abans no arregla les nits: en un gran assaig, començar-los als 3 mesos va donar uns 16 minuts més de son als 6 mesos. Efecte petit: la recomanació continua sent cap als 6 mesos.",
+  ], src: "Doan 2007, Perkin 2018 (estudi EAT), Basis, OMS" },
   { id: "quant", t: "⏱️ Quant dormen", li: [
     "Les primeres setmanes, entre 9 i 20 hores al dia són normals (la mitjana, unes 14–15). Dues criatures sanes poden dormir 10 hores de diferència.",
     "Pauta de l'OMS per edats: 0–3 mesos, 14–17 h; 4–11 mesos, 12–16 h; 1–2 anys, 11–14 h; 3–4 anys, 10–13 h (migdiades incloses). Són marges, no objectius.",
@@ -55,11 +80,13 @@ const SLEEP_GUIDE = [
   ], src: "Galland 2012, OMS 2019" },
   { id: "plor", t: "😢 El plor de les primeres setmanes", li: [
     "Plorar molt les primeres setmanes és normal: unes 2 hores al dia de mitjana fins a les 6 setmanes, i baixa clarament a partir de les 8–9 setmanes (cap a una hora a les 10–12).",
-    "Sol concentrar-se al vespre. No vol dir que no mengi prou ni que ho feu malament.",
+    "Sol concentrar-se al vespre. No vol dir que no mengi prou ni que ho feu malament: el que diu si menja prou és el pes i els bolquers.",
+    "\"Còlic\" vol dir només molt de plor (més de 3 hores al dia, més de 3 dies a la setmana, durant més d'una setmana) en un nadó sa. No és cap malaltia de la panxa, i passa. No és culpa vostra: en un estudi, aquests plors llargs eren igual de freqüents fos quin fos l'estil de criança.",
     "Braços, pell amb pell, bressolar, soroll suau, passejar-la o el xumet la poden calmar. L'evidència és modesta: proveu el que us funcioni.",
+    "Un truc per provar: caminar amb ella en braços uns 5 minuts sense parar i després seure 5–8 minuts abans de deixar-la al bressol. Ve d'un estudi petit (21 nadons) i encara no s'ha provat com a tal.",
     "Si us supera, deixeu-la al bressol, sortiu un moment i respireu: mai sacsejar-la.",
-    "Al pediatre si el plor és diferent (agut, feble), si té febre, si menja menys o si us preocupa.",
-  ], src: "Wolke 2017 (metaanàlisi), NHS" },
+    "Al pediatre si el plor és diferent (agut, feble), si menja menys o si us preocupa. Amb febre i menys de 3 mesos, a urgències.",
+  ], src: "Wolke 2017 (metaanàlisi), St James-Roberts 2006, Ohmura 2022, NHS" },
   { id: "soroll", t: "🔉 Soroll blanc", li: [
     "Pot ajudar, però fluix: per sota de 50 dB (com una conversa en veu baixa), a uns 2 metres i mai dins del bressol.",
     "Un estudi va provar 14 aparells: tots passaven de 50 dB a 30 cm al màxim, i 3 passaven de 85 dB.",
@@ -67,21 +94,40 @@ const SLEEP_GUIDE = [
   { id: "nits", t: "🌙 Les nits llargues arriben, però a ritmes molt diferents", li: [
     "Despertar-se a la nit és normal durant molt de temps, sobretot amb pit. Adormir-la al pit també és normal.",
     "Als 6 mesos, unes 4 de cada 10 criatures encara no fan 6 hores seguides, i això no afecta ni el seu desenvolupament ni l'estat d'ànim de la mare.",
+    "Als 12 mesos, unes 3 de cada 10 encara no els fan. Dormir de mitjanit a les 5 arriba a ritmes molt diferents i amb anades i tornades.",
     "Les primeres setmanes, una tirada llarga no és un objectiu: fins que no guanya bé pes, de nit cal que mengi com a mínim cada 4 hores.",
-  ], src: "Pennestri 2018, NHS, AAP" },
+  ], src: "Pennestri 2018, Henderson 2010, NHS, AAP" },
+  { id: "nit3", t: "🕒 A les 3 de la matinada, per ordre", li: [
+    "<b>Segura?</b> Panxa amunt, al seu bressol, res al voltant, ni massa calor.",
+    "<b>Gana?</b> Els primers mesos, molt sovint. Menjada tranquil·la, llum baixa, sense joc.",
+    "<b>Incòmoda?</b> Bolquer molt brut, calor (pit o clatell suats) o fred, mocs.",
+    "<b>Espereu un moment.</b> Si només es queixa, potser és son actiu o un despertar entre cicles i es torna a adormir.",
+    "<b>Calmar.</b> Veu baixa, contacte, xiuxiueig, el pit o el xumet. No començar el dia: ni llum forta, ni pantalles.",
+    "<b>Us supera?</b> Deixeu-la segura al bressol, sortiu uns minuts, respireu o desperteu l'altre.",
+  ], src: "NHS, Basis, Raising Children Network" },
 
   { h: "Rutines i maneres de fer" },
   { id: "rutina", t: "🔁 Rutina sí, rellotge exacte no", li: [
     "Una rutina d'anar a dormir (els mateixos passos cada nit: per exemple bany, menjada, cançó, llum apagada) té suport: en un assaig amb criatures de 7 a 36 mesos van adormir-se abans i despertar-se menys.",
     "En una enquesta a famílies de criatures de 0 a 5 anys, com més nits es feia la rutina, millor dormien (és una associació, no una prova).",
     "Unes hores d'anar a dormir més o menys regulars s'associen a menys problemes; no cal un rellotge exacte. Uns mateixos passos en un altre lloc també funcionen (de viatge, a casa dels avis).",
-  ], src: "Mindell 2009, Mindell 2015, Kelly 2013" },
+    "Matís: els dos estudis de Mindell els va finançar un fabricant de productes de bany per a nadons, amb investigadors seus. Revisions independents també troben que la rutina és el que té el suport més fort.",
+  ], src: "Mindell 2009, Mindell 2015, Kelly 2013, NSW Health 2024 (revisió de l'evidència)" },
   { id: "entrenar", t: "🎯 Entrenar el son: opcional, i més endavant", li: [
-    "Els mètodes (amb plor graduat, o sense, com endarrerir l'hora d'anar a dormir) s'han estudiat sobretot a partir dels 6 mesos. Cap guia els aconsella abans dels 4–6 mesos.",
-    "Milloren el son a curt termini. Als 5 anys, ni danys ni avantatges: les criatures que els havien fet dormien igual que les altres, i el vincle i l'estat d'ànim dels pares també eren iguals.",
+    "Els mètodes (amb plor graduat, o sense, com endarrerir l'hora d'anar a dormir) s'han estudiat sobretot a partir dels 6 mesos. Abans no aporten beneficis: ni menys plor ni menys problemes després.",
+    "Milloren el son a curt termini, segons el que expliquen els pares. El plor graduat i la cadira (seure al costat i allunyar-se a poc a poc) s'han seguit fins als 5–6 anys: ni danys ni avantatges, i el vincle i l'estat d'ànim dels pares eren iguals. Als 2 anys, fins i tot menys depressió de les mares.",
+    "De l'extinció (deixar-la plorar sense entrar mai) no hi ha seguiment llarg. És la més dura per als pares, i molts ho deixen.",
     "Respondre-hi i adormir-la al pit també és una opció vàlida: cap estudi mostra que faci mal.",
     "Unes pautes suaus des del naixement (rutina, i esperar un moment abans d'agafar-la per veure si es calma sola) van donar una mica més de son en un assaig.",
-  ], src: "Price 2012, Hiscock 2008, Gradisar 2016 (12 mesos de seguiment), Paul 2016 (INSIGHT)" },
+    "Si en trieu un: quan hi estigueu tots dos d'acord, en un moment tranquil (sense malaltia, viatge ni canvis grans), i amb constància 1–2 setmanes. Si us fa patir massa, parar també està bé.",
+  ], src: "Douglas 2013, Mindell 2006, Hiscock 2008, Price 2012, Gradisar 2016 (12 mesos de seguiment), Paul 2016 (INSIGHT), Basis" },
+  { id: "debat", t: "⚖️ On els experts no coincideixen", li: [
+    "La seguretat està molt acordada: panxa amunt, sense fum, res al bressol, mai al sofà, i el pit protegeix. Les discrepàncies grans són dues: compartir llit i entrenar el son.",
+    "Compartir llit: tothom coincideix que el sofà, el fum, l'alcohol, les drogues i un nadó prematur el fan molt perillós. El debat és el llit preparat amb pares sans que no fumen. L'AAP (EUA) diu que mai; l'AEP el desaconsella els 3 primers mesos; el Regne Unit i Noruega diuen que el més segur és el bressol, però expliquen com fer-ho si passa.",
+    "Per què: un estudi que ajuntava 5 estudis (Carpenter 2013) hi va trobar risc els primers 3 mesos fins i tot sense fum ni alcohol (baix en absolut, unes 0,23 morts per 1.000 contra 0,08, però unes 5 vegades més); un altre (Blair 2014) no en va trobar un de clar sense factors perillosos, amb una mostra petita. Fan servir dades i definicions diferents.",
+    "Entrenar el son: una escola (Mindell, Hiscock, Price) diu que els mètodes suaus funcionen a curt termini i no fan mal; l'altra (Basis, Helsenorge) diu que els despertars són normals, que els estudis mesuren sobretot el que expliquen els pares, i prefereix ajustar expectatives i repartir-se la nit. Totes dues coincideixen: abans dels 6 mesos no aporten res, i no fer-ho tampoc fa mal.",
+    "Quan dues fonts serioses diuen coses diferents, sovint no és que una menteixi: valoren diferent els mateixos riscos i beneficis.",
+  ], src: "Carpenter 2013, Blair 2014, Ball 2017, Douglas 2013, AAP 2022, AEP, NHS, Helsenorge" },
   { id: "apuntar", t: "📊 Apuntar el son?", li: [
     "Les primeres setmanes no cal: el seu son és gairebé aleatori, i els registres dels pares sobreestimen el que dorm (comparats amb sensors de moviment).",
     "Les prediccions de les apps de son (\"finestres de vigília\", \"sweet spot\") no s'han provat mai de manera independent: són costums, no recerca.",
@@ -94,6 +140,8 @@ const SLEEP_GUIDE = [
     "Números exactes de finestres de vigília atribuïts a \"la ciència\".",
     "Entrenar el son abans dels 4–6 mesos.",
     "Horaris de menjades rígids (posen en risc la llet materna).",
+    "Productes \"imprescindibles\" per dormir: sacs amb pes, nius, coixins inclinats, monitors.",
+    "I per llegir un estudi: un assaig diu més que una enquesta; mireu l'edat de les criatures; \"funciona\" sovint vol dir \"els pares diuen que es desperta menys\" unes setmanes; i qui ho diu, i què ven.",
   ], src: "" },
 
   { h: "Més endavant (6 mesos – 3 anys)" },
@@ -106,12 +154,13 @@ const SLEEP_GUIDE = [
     "Al canvi d'hora, o bé moure l'hora d'anar a dormir 10–15 minuts cada dia uns dies abans, o bé canviar-la de cop: en pocs dies s'adapta.",
   ], src: "Raising Children Network, AAP" },
   { id: "pantalles", t: "📱 Pantalles i llum al vespre", li: [
-    "L'OMS aconsella cap pantalla abans dels 2 anys (fora de videotrucades) i menys d'1 hora al dia als 2–4 anys.",
+    "L'OMS aconsella cap pantalla abans dels 2 anys i menys d'1 hora al dia als 2–4 anys (com menys, millor). L'AAP hi fa una excepció per a les videotrucades amb la família.",
     "La llum forta i les pantalles al vespre endarrereixen la son: llums baixos i càlids l'última hora.",
   ], src: "OMS 2019, AAP" },
   { id: "malsons", t: "😱 Malsons o terrors nocturns", li: [
     "Malson: sol passar a la segona meitat de la nit; es desperta espantada, us reconeix i se'n recorda. Calmar-la i fer-li companyia.",
-    "Terror nocturn: sol passar a les primeres hores després d'adormir-se; crida o plora amb els ulls oberts però no està desperta, no us reconeix i l'endemà no se'n recorda. No cal despertar-la: només vigilar que no es faci mal. Es passa sol.",
+    "Terror nocturn: sol passar a les primeres hores després d'adormir-se; crida o plora amb els ulls oberts però no està desperta, no us reconeix i l'endemà no se'n recorda. No cal despertar-la (sovint ho empitjora): només vigilar que no es faci mal. Es passa sol.",
+    "Els terrors són més freqüents entre els 3 i els 8 anys. Si són molt sovint, dormir una mica més (anar a dormir abans) en sol reduir el nombre. Si passen a la mateixa hora cada nit, el NHS proposa despertar-la uns 15 minuts abans d'aquella hora durant 2 setmanes.",
   ], src: "AAP, NHS" },
   { id: "llitgran", t: "🛏️ Del bressol al llit", li: [
     "No hi ha pressa: el bressol pot quedar fins que intenti sortir-ne (sovint entre els 2 i els 3 anys) o fins que hi sigui massa gran.",
@@ -124,11 +173,13 @@ const SLEEP_GUIDE = [
 
   { h: "I vosaltres?" },
   { id: "pares", t: "💛 El vostre son i el vostre estat d'ànim", li: [
-    "Dormir poc ho fa tot més difícil, i és un dels motius de la depressió postpart, que tenen 1 de cada 7 mares i 1 de cada 10 pares.",
-    "Organitzar-se ajuda: torns de nit (un dorm unes hores seguides amb taps i a una altra habitació mentre l'altre està de guàrdia), que l'altre faci els canvis i l'adormi després de menjar, i acceptar ajuda de dia per dormir una estona.",
-    "Senyals per demanar ajuda: tristesa o angoixa gairebé cada dia durant més de 2 setmanes, no gaudir de res, no poder dormir ni quan ella dorm, sentir-se incapaç o tenir pensaments que fan por.",
-    "On: la llevadora de l'ASSIR, el metge de família o el CAP; 061 Salut Respon les 24 hores; 024 si teniu pensaments de fer-vos mal; 112 en una emergència.",
-  ], src: "NICE CG192, Paulson 2010 (pares), Gencat Canal Salut" },
+    "Dormir poc ho fa tot més difícil, i és un dels motius de la depressió a l'embaràs o el primer any, que tenen prop d'1 de cada 8 mares i 1 de cada 10 pares (en els pares, més entre els 3 i els 6 mesos). L'ansietat és igual de freqüent. Té tractament, i demanar ajuda és fer-ho bé.",
+    "Organitzar-se ajuda: torns de nit (un dorm unes 4–5 hores seguides amb taps i a una altra habitació mentre l'altre està de guàrdia), que l'altre faci els canvis i l'adormi després de menjar, i acceptar ajuda de dia per dormir una estona.",
+    "Senyals per demanar ajuda: tristesa, angoixa o irritabilitat gairebé cada dia durant més de 2 setmanes, no gaudir de res, no poder dormir ni quan ella dorm, sentir-se incapaç o culpable, preocupació constant o atacs de pànic, o pensaments que fan por.",
+    "En els pares sovint es veu diferent: irritabilitat, enuig, aïllar-se, treballar o beure més, cansament i mal de cap.",
+    "Urgent, el mateix dia (urgències o 112): si les primeres setmanes després del part la mare està confusa, molt agitada o eufòrica, no dorm gens, sent o veu coses que no hi són, o té idees estranyes. Pot ser una psicosi postpart: és rara (1–2 de cada 1.000), però és una urgència i es cura bé amb tractament ràpid.",
+    "On: la llevadora de l'ASSIR, el metge de família o el CAP (us poden derivar a salut mental perinatal, també als pares); 061 Salut Respon les 24 hores; 024 si teniu pensaments de fer-vos mal; 112 en una emergència.",
+  ], src: "NICE CG192, Woody 2017 (mares), Paulson 2010 (pares), Gencat Canal Salut" },
 ];
 
 // ---------- what's coming (age in days; [from, to]) ----------
@@ -138,11 +189,11 @@ const SLEEP_STEPS = [
   { at: [0, 42], t: "Son repartit pel dia i la nit", why: "Encara no té rellotge intern. Es desperta per menjar cada 2–3 hores, de dia i de nit, i la meitat del son és son actiu: es mou, fa sorolls i obre els ulls sense estar desperta.", do: "Son segur a cada son. Fins que no guanyi bé pes, de nit no més de 4 hores sense menjar. Llum de dia i foscor de nit per anar-li ensenyant la diferència." },
   { at: [14, 84], t: "Les setmanes de més plor", why: "Les primeres 6–8 setmanes ploren de mitjana unes 2 hores al dia, sobretot al vespre. A partir de les 8–9 setmanes baixa clarament, cap a la meitat a les 10–12. Les tardes i els vespres poden ser difícils.", do: "Calmar-la com us funcioni (braços, pell amb pell, soroll suau, passejar). És una fase i passa. Si us supera, deixeu-la segura al bressol i respireu." },
   { at: [42, 84], t: "El dia i la nit se separen", why: "Cap a les 8–12 setmanes el cos comença a fabricar melatonina de nit. Les nits s'allarguen i els dies es tornen més desperts.", do: "Seguir amb dia lluminós i nit fosca. Una rutina curta d'anar a dormir es pot començar ja." },
-  { at: [56, 150], t: "Primeres tirades llargues de nit", why: "Moltes criatures fan una tirada de 4–6 hores a la primera part de la nit en algun moment entre els 2 i els 4 mesos. Les edats varien molt, i amb pit sovint més tard.", do: "No cal fer res per aconseguir-ho. Si no arriba, és normal." },
+  { at: [56, 150], t: "Primeres tirades llargues de nit", why: "Moltes criatures fan una tirada de 4–6 hores a la primera part de la nit en algun moment entre els 2 i els 4 mesos. Les edats varien molt, amb pit sovint més tard, i van i venen: als 3–4 mesos només 1 de cada 3 encadena la nit de manera regular.", do: "No cal fer res per aconseguir-ho. Si no arriba, és normal." },
   { at: [60, 150], t: "Deixar d'embolcallar", why: "Quan comença a intentar girar-se, embolcallada no podria posar les mans per apartar la cara. Pot passar abans d'aquesta edat.", do: "Si l'embolcalleu, deixeu-ho el primer dia que intenti girar-se. Un sac de dormir amb els braços fora la manté abrigada." },
   { at: [90, 150], t: "El son canvia de forma (cap als 4 mesos)", why: "Real i ben estudiat: el son madura i els cicles es tornen més semblants als d'un adult (però més curts, d'uns 50–60 minuts), amb despertars breus entre cicle i cicle. Si s'adorm sempre de la mateixa manera (al pit, als braços), pot demanar-la a cada despertar. Popularment se'n diu \"regressió dels 4 mesos\", però no és cap retrocés: és un pas endavant.", do: "Paciència unes setmanes. Si les nits es compliquen molt, és un bon moment per llegir sobre opcions, sense pressa." },
   { at: [120, 210], t: "Es gira tota sola", why: "Practicar habilitats noves (girar-se, i més tard asseure's, gatejar o posar-se dreta) la pot despertar uns dies.", do: "Posar-la sempre panxa amunt. Si es gira tota sola en totes dues direccions, la podeu deixar en la postura que triï." },
-  { at: [183, 365], t: "6 mesos: més opcions", why: "Ja pot dormir a la seva habitació si ho voleu; continuar a la vostra també està bé. És l'edat a partir de la qual s'han estudiat sobretot els mètodes per ensenyar-la a dormir.", do: "Només si les nits no us funcionen. Si us van bé, no cal canviar res." },
+  { at: [183, 365], t: "6 mesos: més opcions", why: "Ja pot dormir a la seva habitació si ho voleu; continuar a la vostra també està bé (en un estudi observacional, les que dormien a la seva habitació als 9 mesos feien tirades una mica més llargues). Els sòlids comencen cap ara, però no arreglen les nits. És l'edat a partir de la qual s'han estudiat sobretot els mètodes per ensenyar-la a dormir.", do: "Només si les nits no us funcionen. Si us van bé, no cal canviar res." },
   { at: [240, 330], t: "Angoixa de separació", why: "Cap als 8–10 mesos entén que, si no us veu, és que heu marxat. Pot despertar-se i plorar per buscar-vos, i costar-li més d'adormir-se.", do: "Rutina previsible i comiats tranquils. També passa." },
   { at: [365, 548], t: "De dues migdiades a una", why: "Entre els 12 i els 18 mesos passa de dues migdiades a una. Uns dies o setmanes de transició, cansada al vespre.", do: "Avançar una mica l'hora d'anar a dormir els dies que fa una sola migdiada." },
   { at: [548, 1096], t: "Resistència a anar a dormir, malsons i el llit", why: "Cap als 2–3 anys apareixen el \"no vull anar a dormir\" i els malsons, perquè la imaginació creix. Molts canvis (germà, escola, bressol a llit) es noten en el son.", do: "Rutina igual cada nit, límits tranquils i clars. El bressol pot quedar fins que intenti sortir-ne." },
@@ -154,6 +205,9 @@ const SLEEP_MYTHS = [
   ["Les dents", "Poden molestar uns pocs dies al voltant de cada dent que surt (Macknin 2000), no setmanes seguides."],
   ["Finestres de vigília exactes", "Són costums de les apps i dels cursos, no recerca. Fixeu-vos en els seus senyals de son."],
   ["Com més tard se'n va a dormir, més dorm al matí", "Sol passar el contrari: anar a dormir massa tard no la fa llevar-se més tard."],
+  ["Si no dorm de dia, dormirà millor de nit", "Una criatura massa cansada sovint dorm pitjor. Les migdiades no es treuen a propòsit."],
+  ["Adormir-la al pit crea un mal hàbit", "És biològic i normal. Amb el temps aprenen altres maneres d'adormir-se, i si un dia us cal canviar-ho, es pot fer a poc a poc."],
+  ["Si la tens molt en braços, s'hi acostumarà", "Un nadó petit no es \"malcria\". Molt contacte va amb menys plor les primeres setmanes (St James-Roberts 2006)."],
 ];
 
 const SLEEP_AHEAD = 90;  // days ahead shown in full; later steps are one line
