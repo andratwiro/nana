@@ -273,3 +273,4 @@ details.fold > a { display: inline-block; margin: 2px 0 12px; font-size: 15px; }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
 .tag { font-size: 12px; background: var(--btn); color: var(--mute); padding: 2px 8px; border-radius: 8px; }
 @media (max-width: 400px) { .tabs button { padding: 6px 8px; font-size: 14px; } .top { gap: 8px; } }
+.warnsoft { background: var(--soft); color: var(--ink); border-radius: 12px; padding: 8px 12px; font-size: 14px; margin: 6px 0; }
