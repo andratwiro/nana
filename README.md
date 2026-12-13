@@ -29,6 +29,12 @@ Un registre compartit i en directe per cuidar un nadó acabat de néixer.
   surt l'últim pes i l'última talla amb el percentil, i dos botons per apuntar-ne de nous. A Pediatre també hi ha un resum dels últims 7 dies per
   ensenyar al pediatre. El pes de naixement marca l'edat del nadó, i totes les regles per edat (objectius de bolquers,
   el "desperta-la" de les primeres setmanes, les targetes de revisió) en depenen.
+- **Son**: una pestanya per llegir i entendre, no per apuntar. *Què ve*: on és ara segons la seva edat, els canvis
+  dels propers 3 mesos explicats (per què el son pot canviar i què hi ajuda) i, més enllà, només els titulars; a sota,
+  una estimació de les seves nits a partir de les menjades (la tirada més llarga de cada nit). Només hi surt el que
+  diuen els estudis: res de "regressions" amb data fixa ni de finestres de vigília. *Què cal saber*: el que diu la
+  recerca, en apartats plegables i amb les fonts. *Cursos*: una llista de cursos i llibres pròpia de cada família, si
+  en poseu una a `data/sleep.json` (mira més avall).
 - **Mode nit** automàtic de 21 a 07 h. Sincronització en directe entre mòbils; es pot llegir sense connexió.
 - S'instal·la com una app (PWA). A Android, mantén premuda la icona per a "Comença" / "Atura". Dos endpoints per a
   automatitzacions del mòbil: `POST api/feed/start {"side":"next"}` i `POST api/feed/stop {}`.
@@ -52,13 +58,24 @@ python3 serve.py            # http://127.0.0.1:8141/
 | `NANA_DATA`   | `./data`    | on es guarden `nana.db` i les còpies diàries (les últimes 60) |
 | `NANA_AVATAR` | (cap)       | una carpeta fora del repo amb la teva `avatar.png` (surt a dalt en lloc del nom) i/o `icon-180.png`, `icon-192.png`, `icon-512.png` (la icona de l'app) |
 
+La pestanya Son > Cursos llegeix `data/sleep.json` si hi és (fora del repo, al costat del registre):
+
+```json
+{"title": "Cursos i llibres", "pick": "La nostra tria…", "note": "…",
+ "courses": [{"name": "…", "meta": "autora · format · preu", "why": "…", "tags": ["…"], "url": "https://…", "url_text": "…"}],
+ "extras": [{"name": "…", "text": "…", "url": "https://…"}], "skip": [{"name": "…", "text": "…"}],
+ "updated": "…", "by": "…"}
+```
+
+Tots els camps són opcionals; només s'hi accepten enllaços https.
+
 No hi ha inici de sessió: qualsevol que arribi al servidor pot llegir i canviar el registre.
 
 ## Per contribuir
 
 - `serve.py`: l'API i les regles de les escriptures (esdeveniments: feed, diaper, note, vitd, weight; mira el comentari
   de dalt de tot).
-- `www/app.js`: tota la interfície. `www/who.js`: les taules LMS de l'OMS (pes i talla).
+- `www/app.js`: tota la interfície. `www/sleep.js`: la pestanya Son (els textos i la línia de temps són a dalt de tot). `www/who.js`: les taules LMS de l'OMS (pes i talla).
 - Prova els canvis amb un registre d'usar i llençar, mai amb un de real:
   `NANA_DATA=$(mktemp -d) NANA_PORT=8142 python3 serve.py`.
 - Idees benvingudes: la taula de l'OMS per a nens, textos en anglès, biberons, son.

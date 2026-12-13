@@ -164,7 +164,8 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) { lo
 setInterval(() => { if (!document.hidden) load(); }, 30000);
 
 // ---------- render: now ----------
-function render() { renderNow(); if (!$("#hist").hidden) renderHist(); }
+function render() { renderNow(); if (!$("#hist").hidden) renderHist();
+  if (!$("#son").hidden && $("#son .subtabs .on")?.dataset.ssub === "ara") renderSleep(); }
 function renderNow() {
   const t = now(), d0 = dayStart(t), s = summary(d0), run = running();
   // glance
@@ -578,7 +579,7 @@ function measuresSheet() {
   $("#mW").onclick = () => weightSheet(null);
   $("#mH").onclick = () => heightSheet(null);
   $("#mAll").onclick = () => { closeSheet();
-    $(".tabs [data-tab='hist']").click(); $(".subtabs [data-sub='ped']").click(); };
+    $(".tabs [data-tab='hist']").click(); $("#hist .subtabs [data-sub='ped']").click(); };
 }
 $(".top h1").onclick = measuresSheet;
 
@@ -606,10 +607,10 @@ function toast(msg, act, fn, act2, fn2) {
 // ---------- tabs ----------
 $(".tabs").onclick = ev => { const b = ev.target.closest("button"); if (!b) return;
   $$(".tabs button").forEach(x => x.classList.toggle("on", x === b));
-  $("#ara").hidden = b.dataset.tab !== "ara"; $("#hist").hidden = b.dataset.tab !== "hist";
-  if (b.dataset.tab === "hist") renderHist(); window.scrollTo(0, 0); };
-$(".subtabs").onclick = ev => { const b = ev.target.closest("button"); if (!b) return;
-  $$(".subtabs button").forEach(x => x.classList.toggle("on", x === b));
+  $$("main.tab").forEach(m => m.hidden = m.id !== b.dataset.tab);
+  if (b.dataset.tab === "hist") renderHist(); if (b.dataset.tab === "son") renderSleep(); window.scrollTo(0, 0); };
+$("#hist .subtabs").onclick = ev => { const b = ev.target.closest("button"); if (!b) return;
+  $$("#hist .subtabs button").forEach(x => x.classList.toggle("on", x === b));
   $$(".sub").forEach(s => s.hidden = s.id !== b.dataset.sub); renderHist(); };
 
 // ---------- history ----------
