@@ -54,7 +54,7 @@ const SLEEP_GUIDE = [
     "Migdiades, a grans trets: moltes i curtes els primers mesos; unes 2 cap a l'any; 1 entre els 12 i els 18 mesos; i moltes la deixen entre els 3 i els 5 anys.",
   ], src: "Galland 2012, OMS 2019" },
   { id: "plor", t: "😢 El plor de les primeres setmanes", li: [
-    "Plorar més cada setmana és normal: el plor fa pic cap a les 5–6 setmanes i es calma cap als 3–4 mesos.",
+    "Plorar molt les primeres setmanes és normal: unes 2 hores al dia de mitjana fins a les 6 setmanes, i baixa clarament a partir de les 8–9 setmanes (cap a una hora a les 10–12).",
     "Sol concentrar-se al vespre. No vol dir que no mengi prou ni que ho feu malament.",
     "Braços, pell amb pell, bressolar, soroll suau, passejar-la o el xumet la poden calmar. L'evidència és modesta: proveu el que us funcioni.",
     "Si us supera, deixeu-la al bressol, sortiu un moment i respireu: mai sacsejar-la.",
@@ -136,7 +136,7 @@ const SLEEP_GUIDE = [
 // countdown: every child gets there at her own time.
 const SLEEP_STEPS = [
   { at: [0, 42], t: "Son repartit pel dia i la nit", why: "Encara no té rellotge intern. Es desperta per menjar cada 2–3 hores, de dia i de nit, i la meitat del son és son actiu: es mou, fa sorolls i obre els ulls sense estar desperta.", do: "Son segur a cada son. Fins que no guanyi bé pes, de nit no més de 4 hores sense menjar. Llum de dia i foscor de nit per anar-li ensenyant la diferència." },
-  { at: [14, 84], t: "El plor fa pic (cap a les 6 setmanes)", why: "Plora més cada setmana fins a les 5–6 setmanes, sobretot al vespre, i després baixa fins als 3–4 mesos. Les tardes i els vespres poden ser difícils.", do: "Calmar-la com us funcioni (braços, pell amb pell, soroll suau, passejar). És una fase i passa. Si us supera, deixeu-la segura al bressol i respireu." },
+  { at: [14, 84], t: "Les setmanes de més plor", why: "Les primeres 6–8 setmanes ploren de mitjana unes 2 hores al dia, sobretot al vespre. A partir de les 8–9 setmanes baixa clarament, cap a la meitat a les 10–12. Les tardes i els vespres poden ser difícils.", do: "Calmar-la com us funcioni (braços, pell amb pell, soroll suau, passejar). És una fase i passa. Si us supera, deixeu-la segura al bressol i respireu." },
   { at: [42, 84], t: "El dia i la nit se separen", why: "Cap a les 8–12 setmanes el cos comença a fabricar melatonina de nit. Les nits s'allarguen i els dies es tornen més desperts.", do: "Seguir amb dia lluminós i nit fosca. Una rutina curta d'anar a dormir es pot començar ja." },
   { at: [56, 150], t: "Primeres tirades llargues de nit", why: "Moltes criatures fan una tirada de 4–6 hores a la primera part de la nit en algun moment entre els 2 i els 4 mesos. Les edats varien molt, i amb pit sovint més tard.", do: "No cal fer res per aconseguir-ho. Si no arriba, és normal." },
   { at: [60, 150], t: "Deixar d'embolcallar", why: "Quan comença a intentar girar-se, embolcallada no podria posar les mans per apartar la cara. Pot passar abans d'aquesta edat.", do: "Si l'embolcalleu, deixeu-ho el primer dia que intenti girar-se. Un sac de dormir amb els braços fora la manté abrigada." },
