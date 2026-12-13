@@ -1,92 +1,151 @@
 "use strict";
-// Son: what the research says about baby sleep, a timeline of what's coming (from her age), and a rough
-// estimate of her nights from the feed log. Reading only: nothing here writes to the log.
-// Rules for the content: only what studies support, each point with its source; no "regressions" as fixed events,
-// no wake-window numbers, no sleep training before 6 months. Not medical advice.
-// An optional data/sleep.json (outside the repo) adds a family's own reading list: see renderSleepOwn.
+// Son: what the research says about baby sleep, a timeline of what's coming (from her age), and her nights as seen
+// from the feed log. Reading only: nothing here writes to the log.
+// Rules for the content: only what studies or safe-sleep bodies support, each point with its source; no "regressions"
+// as fixed events, no wake-window numbers, no countdowns to dated changes, no sleep training before 6 months.
+// Not medical advice. An optional data/sleep.json (outside the repo) adds a family's own reading list: see renderSleepOwn.
 
-// ---------- what the research says (folds) ----------
+// ---------- what the research says (folds, in groups) ----------
 const SLEEP_GUIDE = [
-  { t: "🛏️ Son segur, sempre", li: [
+  { h: "Primer, la seguretat" },
+  { id: "segur", t: "🛏️ Son segur, a cada son", li: [
     "Sempre panxa amunt, en una superfície ferma i plana, sense res més al bressol: ni coixins, ni protectors, ni peluixos, ni mantes soltes.",
-    "A la vostra habitació però no al vostre llit, com a mínim els 6 primers mesos (millor fins a l'any).",
-    "Mai adormir-se amb ella al sofà o en una butaca: és el lloc més perillós de tots.",
-    "Ni fum a casa ni roba de més: si té el pit o el clatell suats, li sobra roba.",
-    "Si s'adorm a la cadireta del cotxe, a la motxilla o al cotxet, passa-la al bressol quan pugueu.",
-  ], src: "AAP 2022 (son segur), NHS, Lullaby Trust" },
-  { t: "🌗 El dia i la nit s'aprenen", li: [
-    "En néixer no té rellotge intern: dorm a estones repartides pel dia i la nit.",
-    "El ritme de dia i nit apareix cap a les 8–12 setmanes (melatonina i cortisol comencen a fer cicle).",
-    "Hi ajuda: llum i vida normal de dia (sortir a fora), i de nit foscor, veu baixa i menjades curtes i avorrides.",
-  ], src: "McGraw 1999, Joseph 2015, Harrison 2004" },
-  { t: "🔁 Rutina sí, rellotge rígid no", li: [
-    "El que té més suport és una rutina d'anar a dormir: els mateixos passos cada nit (per exemple bany, menjada, cançó, llum apagada).",
-    "Com més nits es fa, més bé: s'adormen abans, es desperten menys i dormen més.",
-    "Cap estudi ha comparat un horari fix amb un de flexible. Uns mateixos passos en un altre lloc també funcionen (de viatge, a casa dels avis).",
-    "Es pot començar quan vulgueu; els estudis la proven a partir dels 3–6 mesos.",
-  ], src: "Mindell 2009, Mindell 2015" },
-  { t: "😢 El plor de les primeres setmanes", li: [
-    "Plorar més cada setmana és normal: el plor fa pic cap a les 5–6 setmanes i es calma cap als 3–4 mesos.",
-    "Sol concentrar-se al vespre. No vol dir que no mengi prou ni que ho feu malament.",
-    "Embolcallar, soroll suau, bressolar, xumet i posar-la de costat als braços (mai per dormir) ajuden a calmar-la; l'evidència és modesta però no fan mal.",
-    "Si us supera, deixeu-la al bressol, sortiu un moment i respireu: mai sacsejar-la.",
-    "Al pediatre si el plor és diferent (agut, feble), si té febre, si menja menys o si us preocupa.",
-  ], src: "Wolke 2017 (metaanàlisi), NHS" },
-  { t: "🌯 Embolcallar", li: [
-    "Bé si dorm panxa amunt: una tela fina, fins a les espatlles, i els malucs fluixos (les cames doblegades, mai estirades i estretes).",
-    "Res més a sobre: ni manta ni barret. Comproveu el clatell per si té calor.",
-    "Es deixa de fer quan comenci a intentar girar-se (sovint entre els 2 i els 4 mesos), o si té febre.",
-    "Mai embolcallada al vostre llit.",
-  ], src: "Lullaby Trust, AAP" },
-  { t: "🔉 Soroll blanc", li: [
-    "Pot ajudar, però fluix: per sota de 50 dB (com una dutxa suau), a uns 2 metres i mai dins del bressol.",
-    "Un estudi va provar 14 aparells: tots passaven de 50 dB a 30 cm al màxim, i 3 passaven de 85 dB.",
-  ], src: "Hugh 2014 (Pediatrics)" },
-  { t: "🌙 Les nits llargues arriben, però a ritmes molt diferents", li: [
-    "Despertar-se a la nit és normal durant molt de temps, sobretot amb pit.",
-    "Als 6 mesos, unes 4 de cada 10 criatures encara no fan 6 hores seguides, i això no afecta ni el seu desenvolupament ni l'estat d'ànim de la mare.",
-    "Les mitjanes d'hores de son tenen marges molt amples: una criatura sana pot dormir 3 hores més o menys que una altra.",
-  ], src: "Pennestri 2018, Galland 2012" },
-  { t: "🎯 Entrenar el son: només més endavant, i si cal", li: [
-    "Els mètodes (amb plor graduat o sense, com anar endarrerint l'hora d'anar a dormir) només s'han estudiat a partir dels 6 mesos.",
-    "Hi funcionen, i el seguiment a 5 anys no va trobar cap mal en la criatura ni en el vincle.",
-    "No són obligatoris: si les nits us van bé, no cal fer res.",
-  ], src: "Price 2012, Gradisar 2016" },
-  { t: "📊 Apuntar el son?", li: [
-    "Les primeres setmanes no cal: el seu son és gairebé aleatori, i els registres dels pares sobreestimen el que dorm.",
-    "Les prediccions de les apps de son (\"finestres de vigília\", \"sweet spot\") no s'han provat mai de manera independent: són costums, no recerca.",
-    "Si teniu un dubte concret (per exemple a 4–6 mesos, si les nits es compliquen), un diari de 1–2 setmanes amb \"s'adorm\" i \"es desperta\" ja basta.",
-    "Aquí sota, l'app estima les seves nits a partir de les menjades, sense apuntar res més.",
-  ], src: "Galland 2012, recerca de la família" },
-  { t: "🚩 Vigileu en qualsevol curs o llibre", li: [
-    "Garanties del tipus \"dormirà tota la nit en X dies\".",
-    "\"Regressions\" venudes com a fets mèdics amb data fixa.",
-    "Números exactes de finestres de vigília atribuïts a \"la ciència\".",
-    "Entrenar el son abans dels 6 mesos.",
-    "Horaris de menjades rígids (posen en risc la llet materna).",
-  ], src: "" },
-  { t: "📞 Quan parlar amb el pediatre", li: [
-    "Ronca cada nit, fa pauses en la respiració o respira amb esforç dormint.",
-    "Costa molt de despertar-la per menjar, o està molt ensopida desperta.",
+    "A la vostra habitació, en el seu bressol, com a mínim els 6 primers mesos. Després, on us vagi bé a vosaltres.",
+    "Un bressol de colit (enganxat al vostre llit) és bo si està ben fixat, sense cap espai entre els dos matalassos i a la mateixa altura.",
+    "Habitació a 16–20 °C, un sac de dormir de la seva mida en lloc de mantes, i sense barret a dins de casa. Si té el pit o el clatell suats, li sobra roba.",
+    "El xumet a l'hora de dormir protegeix: oferiu-lo quan la lactància ja vagi bé (sovint cap a les 3–4 setmanes). Si li cau dormint, no cal tornar-l'hi a posar.",
+    "Donar el pit i posar-li les vacunes també redueixen el risc de mort sobtada. El fum, en canvi, l'augmenta molt: ni a casa ni al cotxe, ni a la roba.",
+    "Res que pesi ni que l'inclini: ni sacs o embolcalls amb pes, ni hamaques o coixins inclinats, ni nius o reductors dins del bressol.",
+    "Els monitors de respiració o de pulsació no eviten la mort sobtada: no en necessiteu cap per estar tranquils.",
+  ], src: "AAP 2022 (Moon, Pediatrics), NHS, Lullaby Trust, AEP" },
+  { id: "llit", t: "🤱 Si us podeu adormir donant el pit", li: [
+    "De nit és molt fàcil adormir-se mentre menja. El lloc més perillós de tots és el sofà o una butaca: mai.",
+    "Si veieu que us podeu adormir, és menys perillós fer-ho al vostre llit preparat abans: matalàs ferm, sense coixins ni edredó a prop d'ella, lluny de forats entre el llit i la paret, i ningú més al llit (ni germans ni animals).",
+    "Quan us desperteu, torneu-la al seu bressol, panxa amunt.",
+    "Mai compartir llit si algú del llit fuma, ha begut alcohol o ha pres medicaments que fan dormir, si va néixer prematura o amb poc pes, o si esteu molt esgotats.",
+    "L'Associació Espanyola de Pediatria desaconsella compartir llit els 3 primers mesos. Parleu-ne amb la llevadora: és una conversa normal i us ajudarà a fer-ho el més segur possible.",
+  ], src: "AAP 2022, Lullaby Trust, UNICEF UK Baby Friendly, Academy of Breastfeeding Medicine (protocol 6), AEP" },
+  { id: "fora", t: "🚗 Dormir fora del bressol", li: [
+    "Si s'adorm a la cadireta del cotxe, a la hamaca o al cotxet, passa-la al bressol quan pugueu: no són per a dormir-hi de manera habitual, sobretot els 4 primers mesos.",
+    "A la motxilla o el fulard: ben enganxada a vosaltres, la cara sempre a la vista, prou a prop per fer-li un petó al cap, la barbeta lluny del pit, i l'esquena ben recolzada.",
+  ], src: "AAP 2022, Lullaby Trust, UK Sling Consortium (TICKS)" },
+  { id: "embolcall", t: "🌯 Embolcallar", li: [
+    "Ni l'AAP ni la Lullaby Trust el recomanen activament; si l'embolcalleu, només panxa amunt i amb condicions.",
+    "Una tela fina, fins a les espatlles, i els malucs fluixos (les cames doblegades, mai estirades i estretes). Res més a sobre: ni manta ni barret.",
+    "Es deixa el primer dia que intenti girar-se, tingui l'edat que tingui. També si té febre.",
+    "Mai embolcallada si dorm al vostre llit.",
+  ], src: "AAP (HealthyChildren), Lullaby Trust" },
+  { id: "pediatre", t: "📞 Quan parlar amb la llevadora o el pediatre", li: [
+    "Les primeres setmanes, si passa més de 4 hores de nit sense menjar abans de recuperar bé el pes, o si costa molt de despertar-la per menjar.",
+    "Ronca la majoria de nits, fa pauses en la respiració o respira amb esforç dormint.",
     "Un canvi brusc en el son amb febre, dolor o menjant menys.",
     "Quan les nits us estan esgotant: també és un motiu, per a vosaltres.",
   ], src: "NHS, AAP" },
+
+  { h: "Les primeres setmanes i mesos" },
+  { id: "dianit", t: "🌗 El dia i la nit s'aprenen", li: [
+    "En néixer no té rellotge intern: dorm a estones repartides pel dia i la nit.",
+    "El ritme de dia i nit apareix cap a les 8–12 setmanes (melatonina i cortisol comencen a fer cicle).",
+    "Hi ajuda: llum i vida normal de dia (sortir a fora), i de nit foscor, veu baixa i menjades tranquil·les.",
+  ], src: "McGraw 1999, Joseph 2015, Harrison 2004" },
+  { id: "quant", t: "⏱️ Quant dormen", li: [
+    "Les primeres setmanes, entre 9 i 20 hores al dia són normals (la mitjana, unes 14–15). Dues criatures sanes poden dormir 10 hores de diferència.",
+    "Pauta de l'OMS per edats: 0–3 mesos, 14–17 h; 4–11 mesos, 12–16 h; 1–2 anys, 11–14 h; 3–4 anys, 10–13 h (migdiades incloses). Són marges, no objectius.",
+    "Migdiades, a grans trets: moltes i curtes els primers mesos; unes 2 cap a l'any; 1 entre els 12 i els 18 mesos; i moltes la deixen entre els 3 i els 5 anys.",
+  ], src: "Galland 2012, OMS 2019" },
+  { id: "plor", t: "😢 El plor de les primeres setmanes", li: [
+    "Plorar més cada setmana és normal: el plor fa pic cap a les 5–6 setmanes i es calma cap als 3–4 mesos.",
+    "Sol concentrar-se al vespre. No vol dir que no mengi prou ni que ho feu malament.",
+    "Braços, pell amb pell, bressolar, soroll suau, passejar-la o el xumet la poden calmar. L'evidència és modesta: proveu el que us funcioni.",
+    "Si us supera, deixeu-la al bressol, sortiu un moment i respireu: mai sacsejar-la.",
+    "Al pediatre si el plor és diferent (agut, feble), si té febre, si menja menys o si us preocupa.",
+  ], src: "Wolke 2017 (metaanàlisi), NHS" },
+  { id: "soroll", t: "🔉 Soroll blanc", li: [
+    "Pot ajudar, però fluix: per sota de 50 dB (com una conversa en veu baixa), a uns 2 metres i mai dins del bressol.",
+    "Un estudi va provar 14 aparells: tots passaven de 50 dB a 30 cm al màxim, i 3 passaven de 85 dB.",
+  ], src: "Hugh 2014 (Pediatrics)" },
+  { id: "nits", t: "🌙 Les nits llargues arriben, però a ritmes molt diferents", li: [
+    "Despertar-se a la nit és normal durant molt de temps, sobretot amb pit. Adormir-la al pit també és normal.",
+    "Als 6 mesos, unes 4 de cada 10 criatures encara no fan 6 hores seguides, i això no afecta ni el seu desenvolupament ni l'estat d'ànim de la mare.",
+    "Les primeres setmanes, una tirada llarga no és un objectiu: fins que no guanya bé pes, de nit cal que mengi com a mínim cada 4 hores.",
+  ], src: "Pennestri 2018, NHS, AAP" },
+
+  { h: "Rutines i maneres de fer" },
+  { id: "rutina", t: "🔁 Rutina sí, rellotge exacte no", li: [
+    "Una rutina d'anar a dormir (els mateixos passos cada nit: per exemple bany, menjada, cançó, llum apagada) té suport: en un assaig amb criatures de 7 a 36 mesos van adormir-se abans i despertar-se menys.",
+    "En una enquesta a famílies de criatures de 0 a 5 anys, com més nits es feia la rutina, millor dormien (és una associació, no una prova).",
+    "Unes hores d'anar a dormir més o menys regulars s'associen a menys problemes; no cal un rellotge exacte. Uns mateixos passos en un altre lloc també funcionen (de viatge, a casa dels avis).",
+  ], src: "Mindell 2009, Mindell 2015, Kelly 2013" },
+  { id: "entrenar", t: "🎯 Entrenar el son: opcional, i més endavant", li: [
+    "Els mètodes (amb plor graduat, o sense, com endarrerir l'hora d'anar a dormir) s'han estudiat sobretot a partir dels 6 mesos. Cap guia els aconsella abans dels 4–6 mesos.",
+    "Milloren el son a curt termini. Als 5 anys, ni danys ni avantatges: les criatures que els havien fet dormien igual que les altres, i el vincle i l'estat d'ànim dels pares també eren iguals.",
+    "Respondre-hi i adormir-la al pit també és una opció vàlida: cap estudi mostra que faci mal.",
+    "Unes pautes suaus des del naixement (rutina, i esperar un moment abans d'agafar-la per veure si es calma sola) van donar una mica més de son en un assaig.",
+  ], src: "Price 2012, Hiscock 2008, Gradisar 2016 (12 mesos de seguiment), Paul 2016 (INSIGHT)" },
+  { id: "apuntar", t: "📊 Apuntar el son?", li: [
+    "Les primeres setmanes no cal: el seu son és gairebé aleatori, i els registres dels pares sobreestimen el que dorm (comparats amb sensors de moviment).",
+    "Les prediccions de les apps de son (\"finestres de vigília\", \"sweet spot\") no s'han provat mai de manera independent: són costums, no recerca.",
+    "Si teniu un dubte concret (per exemple a 4–6 mesos, si les nits es compliquen), un diari de 1–2 setmanes amb \"s'adorm\" i \"es desperta\" ja basta.",
+    "A \"Què ve\", l'app mostra els intervals entre preses de nit a partir de les menjades, sense apuntar res més.",
+  ], src: "Sadeh (actigrafia), Galland 2012" },
+  { id: "cursos", t: "🚩 Vigileu en qualsevol curs o llibre", li: [
+    "Garanties del tipus \"dormirà tota la nit en X dies\".",
+    "\"Regressions\" venudes com a fets mèdics amb data fixa.",
+    "Números exactes de finestres de vigília atribuïts a \"la ciència\".",
+    "Entrenar el son abans dels 4–6 mesos.",
+    "Horaris de menjades rígids (posen en risc la llet materna).",
+  ], src: "" },
+
+  { h: "Més endavant (6 mesos – 3 anys)" },
+  { id: "dhora", t: "🌅 Es desperta molt d'hora", li: [
+    "És molt comú, i hi ha poca recerca. Les guies proposen: habitació ben fosca al matí, no començar el dia (llum, joc, esmorzar) fins a una hora raonable, i no endarrerir gaire l'hora d'anar a dormir: anar a dormir massa tard no la fa dormir més al matí.",
+  ], src: "Raising Children Network, NHS" },
+  { id: "canvis", t: "🧳 Malalties, viatges i canvi d'hora", li: [
+    "Malalta, dorm pitjor i necessita més de vosaltres: atendre-la és el primer. Quan es posa bona, torneu a la rutina de sempre.",
+    "De viatge, els mateixos passos d'anar a dormir i alguna cosa coneguda (el sac, el xumet) ajuden més que l'horari.",
+    "Al canvi d'hora, o bé moure l'hora d'anar a dormir 10–15 minuts cada dia uns dies abans, o bé canviar-la de cop: en pocs dies s'adapta.",
+  ], src: "Raising Children Network, AAP" },
+  { id: "pantalles", t: "📱 Pantalles i llum al vespre", li: [
+    "L'OMS aconsella cap pantalla abans dels 2 anys (fora de videotrucades) i menys d'1 hora al dia als 2–4 anys.",
+    "La llum forta i les pantalles al vespre endarrereixen la son: llums baixos i càlids l'última hora.",
+  ], src: "OMS 2019, AAP" },
+  { id: "malsons", t: "😱 Malsons o terrors nocturns", li: [
+    "Malson: sol passar a la segona meitat de la nit; es desperta espantada, us reconeix i se'n recorda. Calmar-la i fer-li companyia.",
+    "Terror nocturn: sol passar a les primeres hores després d'adormir-se; crida o plora amb els ulls oberts però no està desperta, no us reconeix i l'endemà no se'n recorda. No cal despertar-la: només vigilar que no es faci mal. Es passa sol.",
+  ], src: "AAP, NHS" },
+  { id: "llitgran", t: "🛏️ Del bressol al llit", li: [
+    "No hi ha pressa: el bressol pot quedar fins que intenti sortir-ne (sovint entre els 2 i els 3 anys) o fins que hi sigui massa gran.",
+    "Quan feu el canvi: llit baix o matalàs a terra, la seva habitació revisada (mobles fixats a la paret, endolls, finestres) i una barrera a l'escala.",
+  ], src: "AAP, Raising Children Network" },
+  { id: "ronca", t: "😮‍💨 Roncar", li: [
+    "Roncar de tant en tant, amb un refredat, és normal.",
+    "Roncar la majoria de nits, fer pauses en la respiració, respirar per la boca o estar molt cansada de dia són motius per anar al pediatre: pot ser apnea del son, sovint per amígdales o vegetacions grans, i té tractament.",
+  ], src: "AAP 2012 (apnea del son infantil)" },
+
+  { h: "I vosaltres?" },
+  { id: "pares", t: "💛 El vostre son i el vostre estat d'ànim", li: [
+    "Dormir poc ho fa tot més difícil, i és un dels motius de la depressió postpart, que tenen 1 de cada 7 mares i 1 de cada 10 pares.",
+    "Organitzar-se ajuda: torns de nit (un dorm unes hores seguides amb taps i a una altra habitació mentre l'altre està de guàrdia), que l'altre faci els canvis i l'adormi després de menjar, i acceptar ajuda de dia per dormir una estona.",
+    "Senyals per demanar ajuda: tristesa o angoixa gairebé cada dia durant més de 2 setmanes, no gaudir de res, no poder dormir ni quan ella dorm, sentir-se incapaç o tenir pensaments que fan por.",
+    "On: la llevadora de l'ASSIR, el metge de família o el CAP; 061 Salut Respon les 24 hores; 024 si teniu pensaments de fer-vos mal; 112 en una emergència.",
+  ], src: "NICE CG192, Paulson 2010 (pares), Gencat Canal Salut" },
 ];
 
 // ---------- what's coming (age in days; [from, to]) ----------
-// Only changes research supports. "why" = why sleep can change then; "do" = what helps.
+// Only changes research supports. "why" = why sleep can change then; "do" = what helps. Shown with age ranges, never a
+// countdown: every child gets there at her own time.
 const SLEEP_STEPS = [
-  { at: [0, 42], t: "Son repartit pel dia i la nit", why: "Encara no té rellotge intern. Es desperta per menjar cada 2–3 hores, de dia i de nit, i la meitat del son és son actiu: es mou, fa sorolls i obre els ulls sense estar desperta.", do: "Son segur a cada son. Llum de dia i foscor de nit per anar-li ensenyant la diferència." },
-  { at: [14, 84], t: "El plor fa pic (cap a les 6 setmanes)", why: "Plora més cada setmana fins a les 5–6 setmanes, sobretot al vespre, i després baixa fins als 3–4 mesos. Les tardes i els vespres poden ser difícils.", do: "Calmar-la com us funcioni (braços, embolcall, soroll suau). És una fase i passa." },
+  { at: [0, 42], t: "Son repartit pel dia i la nit", why: "Encara no té rellotge intern. Es desperta per menjar cada 2–3 hores, de dia i de nit, i la meitat del son és son actiu: es mou, fa sorolls i obre els ulls sense estar desperta.", do: "Son segur a cada son. Fins que no guanyi bé pes, de nit no més de 4 hores sense menjar. Llum de dia i foscor de nit per anar-li ensenyant la diferència." },
+  { at: [14, 84], t: "El plor fa pic (cap a les 6 setmanes)", why: "Plora més cada setmana fins a les 5–6 setmanes, sobretot al vespre, i després baixa fins als 3–4 mesos. Les tardes i els vespres poden ser difícils.", do: "Calmar-la com us funcioni (braços, pell amb pell, soroll suau, passejar). És una fase i passa. Si us supera, deixeu-la segura al bressol i respireu." },
   { at: [42, 84], t: "El dia i la nit se separen", why: "Cap a les 8–12 setmanes el cos comença a fabricar melatonina de nit. Les nits s'allarguen i els dies es tornen més desperts.", do: "Seguir amb dia lluminós i nit fosca. Una rutina curta d'anar a dormir es pot començar ja." },
-  { at: [56, 150], t: "Primeres tirades llargues de nit", why: "Moltes criatures fan una tirada de 4–6 hores a la primera part de la nit entre els 2 i els 4 mesos. Les edats varien molt, i amb pit sovint més tard.", do: "No cal fer res per aconseguir-ho. Si no arriba, és normal." },
-  { at: [60, 120], t: "Deixar d'embolcallar", why: "Quan comença a intentar girar-se, embolcallada no podria posar les mans per apartar la cara.", do: "Treure l'embolcall als primers intents de girar-se (o un sac de dormir amb els braços fora)." },
-  { at: [90, 150], t: "El son canvia de forma (cap als 4 mesos)", why: "Real i ben estudiat: el son madura i passa a tenir cicles com els d'un adult, amb despertars breus entre cicle i cicle. Si s'adorm sempre de la mateixa manera (al pit, als braços), pot demanar-la a cada despertar. Popularment se'n diu \"regressió dels 4 mesos\", però no és cap retrocés: és un pas endavant.", do: "Paciència unes setmanes. Si les nits es compliquen molt, és el moment de llegir sobre opcions (sense pressa: els mètodes s'estudien des dels 6 mesos)." },
+  { at: [56, 150], t: "Primeres tirades llargues de nit", why: "Moltes criatures fan una tirada de 4–6 hores a la primera part de la nit en algun moment entre els 2 i els 4 mesos. Les edats varien molt, i amb pit sovint més tard.", do: "No cal fer res per aconseguir-ho. Si no arriba, és normal." },
+  { at: [60, 150], t: "Deixar d'embolcallar", why: "Quan comença a intentar girar-se, embolcallada no podria posar les mans per apartar la cara. Pot passar abans d'aquesta edat.", do: "Si l'embolcalleu, deixeu-ho el primer dia que intenti girar-se. Un sac de dormir amb els braços fora la manté abrigada." },
+  { at: [90, 150], t: "El son canvia de forma (cap als 4 mesos)", why: "Real i ben estudiat: el son madura i els cicles es tornen més semblants als d'un adult (però més curts, d'uns 50–60 minuts), amb despertars breus entre cicle i cicle. Si s'adorm sempre de la mateixa manera (al pit, als braços), pot demanar-la a cada despertar. Popularment se'n diu \"regressió dels 4 mesos\", però no és cap retrocés: és un pas endavant.", do: "Paciència unes setmanes. Si les nits es compliquen molt, és un bon moment per llegir sobre opcions, sense pressa." },
   { at: [120, 210], t: "Es gira tota sola", why: "Practicar habilitats noves (girar-se, i més tard asseure's, gatejar o posar-se dreta) la pot despertar uns dies.", do: "Posar-la sempre panxa amunt. Si es gira tota sola en totes dues direccions, la podeu deixar en la postura que triï." },
-  { at: [183, 365], t: "6 mesos: més opcions", why: "Ja pot dormir a la seva habitació (millor si espereu a l'any). És l'edat a partir de la qual s'han estudiat els mètodes per ensenyar-la a dormir, si els necessiteu.", do: "Només si les nits no us funcionen. Si us van bé, no cal canviar res." },
+  { at: [183, 365], t: "6 mesos: més opcions", why: "Ja pot dormir a la seva habitació si ho voleu; continuar a la vostra també està bé. És l'edat a partir de la qual s'han estudiat sobretot els mètodes per ensenyar-la a dormir.", do: "Només si les nits no us funcionen. Si us van bé, no cal canviar res." },
   { at: [240, 330], t: "Angoixa de separació", why: "Cap als 8–10 mesos entén que, si no us veu, és que heu marxat. Pot despertar-se i plorar per buscar-vos, i costar-li més d'adormir-se.", do: "Rutina previsible i comiats tranquils. També passa." },
   { at: [365, 548], t: "De dues migdiades a una", why: "Entre els 12 i els 18 mesos passa de dues migdiades a una. Uns dies o setmanes de transició, cansada al vespre.", do: "Avançar una mica l'hora d'anar a dormir els dies que fa una sola migdiada." },
-  { at: [548, 1096], t: "Resistència a anar a dormir i pors", why: "Cap als 2–3 anys apareixen el \"no vull anar a dormir\" i les pors de nit, perquè la imaginació creix. Molts canvis (germà, escola, bressol a llit) es noten en el son.", do: "Rutina igual cada nit, límits tranquils i clars. El bressol pot quedar fins que s'escapi (sovint cap als 2–3 anys)." },
+  { at: [548, 1096], t: "Resistència a anar a dormir, malsons i el llit", why: "Cap als 2–3 anys apareixen el \"no vull anar a dormir\" i els malsons, perquè la imaginació creix. Molts canvis (germà, escola, bressol a llit) es noten en el son.", do: "Rutina igual cada nit, límits tranquils i clars. El bressol pot quedar fins que intenti sortir-ne." },
   { at: [1096, 1826], t: "Adeu a la migdiada", why: "Moltes criatures deixen la migdiada entre els 3 i els 5 anys.", do: "Si un dia no la fa, una estona tranquil·la i anar a dormir una mica abans." },
 ];
 // things people expect that the research does not support (shown under the timeline)
@@ -94,16 +153,19 @@ const SLEEP_MYTHS = [
   ["\"Regressions\" dels 8, 12 i 18 mesos", "No hi ha estudis que les mostrin com a fets amb data. El que sí que hi ha: fites (moure's, angoixa de separació, migdiades) que poden canviar el son uns dies, cada criatura quan li toca."],
   ["Les dents", "Poden molestar uns pocs dies al voltant de cada dent que surt (Macknin 2000), no setmanes seguides."],
   ["Finestres de vigília exactes", "Són costums de les apps i dels cursos, no recerca. Fixeu-vos en els seus senyals de son."],
+  ["Com més tard se'n va a dormir, més dorm al matí", "Sol passar el contrari: anar a dormir massa tard no la fa llevar-se més tard."],
 ];
 
 const SLEEP_AHEAD = 90;  // days ahead shown in full; later steps are one line
 
-// ---------- her nights, estimated from the feed log ----------
-// For each night (21:00 to 07:00) the longest time between the end of one feed and the start of the next that began
-// in that night. Gaps over 9 h are left out (most likely a feed nobody logged). It's an estimate, not her sleep.
-const NIGHT0 = 21, NIGHT1 = 7, MAXGAP = 9 * 3600000;
+// ---------- her nights, from the feed log ----------
+// For each night (21:00 to 07:00) the longest interval from the start of one feed to the start of the next (the way
+// midwives count it), for feeds that began that night. Over 9 h is left out (most likely a feed nobody logged).
+// Not her sleep. While she's young (under 6 weeks, or not yet back to birth weight) a long interval is not progress:
+// no trend is shown, and intervals over 4 h are pointed out calmly.
+const NIGHT0 = 21, NIGHT1 = 7, MAXGAP = 9 * 3600000, WAKE_GAP = 4 * 3600000;
 function nightStretches(n) {
-  const fs = feeds().filter(e => e.end).sort((a, b) => a.start - b.start), out = [];
+  const fs = feeds().sort((a, b) => a.start - b.start), out = [];
   for (let i = 0; i < n; i++) {
     const d = new Date(now()); d.setHours(NIGHT1, 0, 0, 0); if (d.getTime() > now()) d.setDate(d.getDate() - 1);
     d.setDate(d.getDate() - i);
@@ -111,10 +173,11 @@ function nightStretches(n) {
     let best = 0, nFeeds = 0;
     for (let j = 0; j < fs.length; j++) {
       const s = fs[j].start;
-      if (s >= t0 && s < t1) nFeeds++;
+      if (s < t0 || s >= t1) continue;
+      nFeeds++;
       const nx = fs[j + 1]; if (!nx) continue;
-      const gap = nx.start - fs[j].end;
-      if (fs[j].end >= t0 && fs[j].end < t1 && gap > 0 && gap <= MAXGAP) best = Math.max(best, gap);
+      const gap = nx.start - s;
+      if (gap > 0 && gap <= MAXGAP) best = Math.max(best, gap);
     }
     out.push({ night: t0, longest: best, feeds: nFeeds });
   }
@@ -126,33 +189,38 @@ const hours = ms => (ms / 3600000).toLocaleString("ca-ES", { maximumFractionDigi
 
 function sleepNights() {
   const ns = nightStretches(14), have = ns.filter(n => n.longest > 0);
-  if (have.length < 3) return `<div class="card"><h2>Les seves nits</h2><p class="mute">Quan hi hagi unes quantes nits de menjades apuntades, aquí sortirà la seva tirada més llarga de cada nit (una estimació a partir de les menjades).</p></div>`;
+  if (have.length < 3) return `<div class="card"><h2>Les seves nits</h2><p class="mute">Quan hi hagi unes quantes nits de menjades apuntades, aquí sortirà l'interval més llarg entre preses de cada nit.</p></div>`;
+  const ad = ageDays(now()), young = ad == null || ad < 42 || !regainedAt();
   const last = ns.slice(-7), prev = ns.slice(0, 7);
   const mL = median(last.map(n => n.longest)), mP = median(prev.map(n => n.longest));
   const fL = last.filter(n => n.longest).map(n => n.feeds), fP = prev.filter(n => n.longest).map(n => n.feeds);
   const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
-  let trend = "";
-  if (mP && prev.filter(n => n.longest).length >= 3) {
+  const over = last.filter(n => n.longest > WAKE_GAP).length;
+  let note = "";
+  if (young) {
+    note = over ? `<div class="warnsoft">${over === 1 ? "Una nit d'aquesta setmana ha" : `${over} nits d'aquesta setmana han`} passat més de 4 h entre preses. Fins que no tingui un bon augment de pes, de nit la pauta és despertar-la cap a les 4 h. Si no està recuperant pes o costa de despertar-la, parleu-ne amb la llevadora o el pediatre.</div>`
+      : `<div class="mute">Fins que no guanyi bé pes, que de nit no passi més de 4 h entre preses.</div>`;
+  } else if (mP && prev.filter(n => n.longest).length >= 3) {
     const diff = mL - mP;
-    trend = Math.abs(diff) < 30 * MIN ? "Semblant a la setmana anterior."
-      : diff > 0 ? `${hours(diff)} més que la setmana anterior: les nits s'allarguen.`
-      : `${hours(-diff)} menys que la setmana anterior. Passa sovint (pics de creixement, un refredat, una mala setmana) i no vol dir res tot sol.`;
+    note = `<div class="mute">${Math.abs(diff) < 30 * MIN ? "Semblant a la setmana anterior." : `${hours(Math.abs(diff))} ${diff > 0 ? "més" : "menys"} que la setmana anterior. Va amunt i avall: una setmana sola no vol dir res.`}</div>`;
   }
   const W = 340, H = 130, pad = 22, bw = (W - pad) / ns.length, maxH = Math.max(6, ...ns.map(n => n.longest / 3600000)) * 1.15;
   const y = h => H - 16 - (h / maxH) * (H - 26);
   let g = "";
   for (let h = 2; h < maxH; h += 2) g += `<line x1="${pad}" x2="${W}" y1="${y(h)}" y2="${y(h)}" stroke="var(--line)"/><text x="2" y="${y(h) + 3}">${h}h</text>`;
+  if (young) g += `<line x1="${pad}" x2="${W}" y1="${y(4)}" y2="${y(4)}" stroke="var(--warn)" stroke-dasharray="4 3"/>`;
   ns.forEach((n, i) => {
     const x = pad + i * bw, hh = n.longest / 3600000;
     if (hh) g += `<rect x="${x + 2}" y="${y(hh)}" width="${bw - 4}" height="${y(0) - y(hh)}" rx="3" fill="${i >= ns.length - 7 ? "var(--accent)" : "var(--soft)"}"/>`;
     if (i % 2 === ns.length % 2 || ns.length <= 7) g += `<text x="${x + bw / 2}" y="${H - 3}" text-anchor="middle">${new Date(n.night).getDate()}</text>`;
   });
-  return `<div class="card"><h2>Les seves nits <small class="est">estimació</small></h2>
-    <div class="wt"><b>${hours(mL)}</b><span class="mute">tirada més llarga d'una nit normal, últims 7 dies</span></div>
-    ${trend ? `<div class="mute">${trend}</div>` : ""}
-    ${fL.length ? `<div class="mute">${dec(avg(fL))} menjades per nit${fP.length ? ` (abans ${dec(avg(fP))})` : ""}</div>` : ""}
-    <div class="chart" style="padding:8px 0 0;box-shadow:none"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Tirada més llarga de cada nit">${g}</svg></div>
-    <p class="fine">Temps entre una menjada i la següent, de 21 a 7 h. No és el que dorm: pot estar desperta sense menjar, i si s'oblida d'apuntar una menjada surt una tirada falsa (més de 9 h no es compta).</p></div>`;
+  return `<div class="card"><h2>Les seves nits</h2>
+    <div class="wt"><b>${hours(mL)}</b><span class="mute">interval més llarg entre preses en una nit normal, últims 7 dies</span></div>
+    ${note}
+    ${fL.length ? `<div class="mute">${dec(avg(fL))} preses per nit${fP.length ? ` (abans ${dec(avg(fP))})` : ""}</div>` : ""}
+    <div class="chart" style="padding:8px 0 0;box-shadow:none"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Interval més llarg entre preses de cada nit">${g}</svg>
+      ${young ? `<div class="legend"><span><i style="background:var(--warn)"></i>4 h</span></div>` : ""}</div>
+    <p class="fine">De l'inici d'una presa a l'inici de la següent, de 21 a 7 h. No és el que dorm: pot estar desperta sense menjar, i una presa sense apuntar dona un interval fals (més de 9 h no es compta).</p></div>`;
 }
 
 // ---------- the timeline ----------
@@ -166,20 +234,18 @@ function sleepTimeline() {
   const past = SLEEP_STEPS.filter(s => s.at[1] <= ad);
   return `<div class="card"><h2>Ara · ${esc(ageLabel(ad))}</h2>
       <ol class="steps">${nowS.map(s => stepLi(s, "now")).join("") || `<li class="mute">Cap canvi especial ara mateix.</li>`}</ol></div>
-    ${soon.length ? `<div class="card"><h2>Els propers 3 mesos</h2><ol class="steps">${soon.map(s => stepLi(s, "soon", ad)).join("")}</ol></div>` : ""}
+    ${soon.length ? `<div class="card"><h2>Els propers mesos</h2><p class="fine" style="margin:-4px 0 10px">Les edats són aproximades: cada criatura hi arriba quan li toca.</p><ol class="steps">${soon.map(s => stepLi(s, "soon")).join("")}</ol></div>` : ""}
     ${later.length ? `<div class="card"><h2>Més endavant</h2><ol class="steps">${later.map(s => stepLi(s, "later")).join("")}</ol></div>` : ""}
     ${past.length ? `<details class="fold"><summary>Ja passat (${past.length})</summary><ol class="steps">${past.map(s => stepLi(s, "past")).join("")}</ol></details>` : ""}
     <details class="fold"><summary>El que no està demostrat</summary><ul class="myths">${SLEEP_MYTHS.map(([t, d]) => `<li><b>${t}</b>${d}</li>`).join("")}</ul></details>`;
 }
 function ageRange([a, b]) {
   const f = d => d < 84 ? `${Math.round(d / 7)} setm.` : d < 730 ? `${Math.round(d / 30.4)} m` : `${Math.round(d / 365)} anys`;
-  return a === 0 ? `fins a ${f(b)}` : `${f(a)} – ${f(b)}`;
+  return a === 0 ? `fins a ${f(b)}` : `sovint ${f(a)} – ${f(b)}`;
 }
-function stepLi(s, k, ad) {
+function stepLi(s, k) {
   if (k === "later") return `<li class="later"><span class="when">${ageRange(s.at)}</span><b>${s.t}</b></li>`;
-  const left = k === "soon" ? s.at[0] - ad : 0;
-  const when = k !== "soon" ? ageRange(s.at) : left < 14 ? `d'aquí a ${Math.max(1, Math.round(left))} dies` : `d'aquí a ${Math.round(left / 7)} setmanes`;
-  return `<li class="${k}"><span class="when">${when}</span><b>${s.t}</b>
+  return `<li class="${k}"><span class="when">${ageRange(s.at)}</span><b>${s.t}</b>
     <p>${s.why}</p><p class="do">${s.do}</p></li>`;
 }
 
@@ -205,23 +271,30 @@ function renderSleepOwn() {
 }
 
 // ---------- the tab ----------
-const sleepOpen = new Set(JSON.parse(store.get("nana-sleep-open") || "[]"));
+const sleepOpen = new Set((() => { try { return JSON.parse(store.get("nana-sleep-open2") || "[]"); } catch { return []; } })());
+function guideHtml() {
+  const parts = []; let cur = null;
+  for (const g of SLEEP_GUIDE) {
+    if (g.h) { cur = { h: g.h, items: [] }; parts.push(cur); continue; }
+    cur.items.push(`<details class="fold in" data-g="${g.id}" ${sleepOpen.has(g.id) ? "open" : ""}><summary>${g.t}</summary>
+      <ul>${g.li.map(x => `<li>${x}</li>`).join("")}</ul>${g.src ? `<p class="fine">Fonts: ${g.src}</p>` : ""}</details>`);
+  }
+  return parts.map(p => `<div class="card"><h2>${p.h}</h2>${p.items.join("")}</div>`).join("")
+    + `<p class="fine" style="padding:0 4px">No és consell mèdic. Davant de qualsevol dubte, la llevadora o el pediatre.</p>`;
+}
 function renderSleep() {
   const sub = $("#son .subtabs .on")?.dataset.ssub || "ara";
   const box = $("#sonBody");
   if (sub === "ara") {
     box.innerHTML = sleepTimeline();
     $("#sonBody .card").insertAdjacentHTML("afterend", sleepNights());  // her nights right under "Ara"
-  }
-  else if (sub === "saber") box.innerHTML = `<div class="card"><h2>Què diu la recerca</h2>${SLEEP_GUIDE.map((g, i) => `<details class="fold in" data-g="${i}" ${sleepOpen.has(i) ? "open" : ""}><summary>${g.t}</summary>
-      <ul>${g.li.map(x => `<li>${x}</li>`).join("")}</ul>${g.src ? `<p class="fine">Fonts: ${g.src}</p>` : ""}</details>`).join("")}
-      <p class="fine">No és consell mèdic. Davant de qualsevol dubte, el pediatre.</p></div>`;
+  } else if (sub === "saber") box.innerHTML = guideHtml();
   else {
     if (OWN_SLEEP == null) { box.innerHTML = `<p class="mute">Carregant…</p>`; loadOwnSleep().then(renderSleep); return; }
     box.innerHTML = renderSleepOwn() || `<div class="card"><h2>Cursos i llibres</h2><p class="mute">Encara cap llista. Es pot posar a <code>data/sleep.json</code> (mira el README).</p></div>`;
   }
   $$("#sonBody details[data-g]").forEach(d => d.ontoggle = () => {
-    d.open ? sleepOpen.add(+d.dataset.g) : sleepOpen.delete(+d.dataset.g); store.set("nana-sleep-open", JSON.stringify([...sleepOpen])); });
+    d.open ? sleepOpen.add(d.dataset.g) : sleepOpen.delete(d.dataset.g); store.set("nana-sleep-open2", JSON.stringify([...sleepOpen])); });
 }
 $("#son .subtabs").onclick = ev => { const b = ev.target.closest("button"); if (!b) return;
   $$("#son .subtabs button").forEach(x => x.classList.toggle("on", x === b)); store.set("nana-sleep-sub", b.dataset.ssub); renderSleep(); };
