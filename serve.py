@@ -14,6 +14,7 @@
 #   height.data = {cm: number (0.1 cm), where?: str}      length lying down, as the pediatrician measures it
 # POST api/feed/start {"side": "next"} picks the other side from the last feed (phone shortcuts, Siri).
 # Live: GET /api/stream is SSE; every write bumps a version and each client refetches /api/state.
+# GET api/sleep = data/sleep.json if there is one (the Son tab's reading list; the page escapes every field), else {}.
 import html, json, os, sqlite3, threading, time, shutil, uuid, glob
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 
@@ -74,6 +75,13 @@ def state():
     with db() as c:
         evs = [row(r) for r in c.execute("SELECT * FROM events ORDER BY start DESC")]
     return {"version": version[0], "now": now_ms(), "events": evs}
+
+def sleep_list():  # the family's own sleep reading list (Son > Cursos), optional, next to the log: data/sleep.json
+    try:
+        with open(os.path.join(DATA, "sleep.json"), encoding="utf-8") as f: o = json.load(f)
+        return o if isinstance(o, dict) else {}
+    except (OSError, ValueError):
+        return {}
 
 class Bad(Exception): pass
 
@@ -236,6 +244,7 @@ class H(BaseHTTPRequestHandler):
         p = self.route()
         if p == "/api/state": return self.send(200, state())
         if p == "/api/stream": return self.stream()
+        if p == "/api/sleep": return self.send(200, sleep_list())
         if p == "/": p = "/index.html"
         f = own(p.lstrip("/")) or os.path.normpath(os.path.join(WWW, p.lstrip("/")))
         if not (f.startswith(WWW + os.sep) or own(p.lstrip("/"))) or not os.path.isfile(f) or "/." in p:
