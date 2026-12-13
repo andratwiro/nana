@@ -62,12 +62,13 @@ La pestanya Son > Cursos llegeix `data/sleep.json` si hi és (fora del repo, al 
 
 ```json
 {"title": "Cursos i llibres", "pick": "La nostra tria…", "note": "…",
- "courses": [{"name": "…", "meta": "autora · format · preu", "why": "…", "tags": ["…"], "url": "https://…", "url_text": "…"}],
- "extras": [{"name": "…", "text": "…", "url": "https://…"}], "skip": [{"name": "…", "text": "…"}],
+ "courses": [{"name": "…", "meta": "autora · format · preu", "why": "…", "tags": ["…"], "url": "https://…", "url_text": "…",
+              "links": [{"url": "https://…", "text": "…"}]}],
+ "extras": [{"name": "…", "text": "…", "url": "https://…", "links": […]}], "skip": [{"name": "…", "text": "…"}],
  "updated": "…", "by": "…"}
 ```
 
-Tots els camps són opcionals; només s'hi accepten enllaços https.
+Tots els camps són opcionals (`links` = enllaços de més, un per línia); només s'hi accepten enllaços https.
 
 No hi ha inici de sessió: qualsevol que arribi al servidor pot llegir i canviar el registre.
 
