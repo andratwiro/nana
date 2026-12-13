@@ -260,12 +260,13 @@ function renderSleepOwn() {
   const o = OWN_SLEEP;
   if (!o || !Array.isArray(o.courses) || !o.courses.length) return "";
   const tags = a => Array.isArray(a) ? a.map(x => `<span class="tag">${esc(x)}</span>`).join("") : "";
+  const more = a => Array.isArray(a) ? a.map(l => l && link(l.url, l.text)).filter(Boolean).map(h => `<br>${h}`).join("") : "";
   return `<div class="card"><h2>${esc(o.title || "Cursos i llibres")}</h2>
     ${o.pick ? `<p class="pick">${esc(o.pick)}</p>` : ""}
     ${o.note ? `<p class="mute">${esc(o.note)}</p>` : ""}
     <ol class="courses">${o.courses.map(c => `<li><details class="fold in"><summary><span><b>${esc(c.name || "")}</b><span class="mute">${esc(c.meta || "")}</span></span></summary>
-      <p>${esc(c.why || "")}</p><div class="tags">${tags(c.tags)}</div>${link(c.url, c.url_text)}</details></li>`).join("")}</ol>
-    ${Array.isArray(o.extras) && o.extras.length ? `<details class="fold in"><summary>Extres gratuïts</summary><ul class="myths">${o.extras.map(x => `<li><b>${esc(x.name || "")}</b>${esc(x.text || "")} ${link(x.url, x.url_text)}</li>`).join("")}</ul></details>` : ""}
+      <p>${esc(c.why || "")}</p><div class="tags">${tags(c.tags)}</div>${link(c.url, c.url_text)}${more(c.links)}</details></li>`).join("")}</ol>
+    ${Array.isArray(o.extras) && o.extras.length ? `<details class="fold in"><summary>Extres gratuïts</summary><ul class="myths">${o.extras.map(x => `<li><b>${esc(x.name || "")}</b>${esc(x.text || "")} ${link(x.url, x.url_text)}${more(x.links)}</li>`).join("")}</ul></details>` : ""}
     ${Array.isArray(o.skip) && o.skip.length ? `<details class="fold in"><summary>Coneguts, però no a la llista</summary><ul class="myths">${o.skip.map(x => `<li><b>${esc(x.name || "")}</b>${esc(x.text || "")}</li>`).join("")}</ul></details>` : ""}
     ${o.updated ? `<p class="fine">Actualitzat ${esc(o.updated)}${o.by ? ` · ${esc(o.by)}` : ""}</p>` : ""}</div>`;
 }
