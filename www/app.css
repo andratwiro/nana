@@ -1,3 +1,4 @@
+@font-face { font-family: "Jersey 10"; src: url(fonts/jersey-10.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
 :root {
   --bg: #fbf6f1; --card: #ffffff; --ink: #2a211c; --mute: #8a7b71; --line: #eee3da;
   --accent: #d9735b; --accent-ink: #ffffff; --soft: #f6e6dd;
@@ -29,9 +30,6 @@ h1 .avatar { width: 40px; height: 40px; border-radius: 50%; display: block; obje
 h2 { font-size: 15px; margin: 0 0 10px; color: var(--mute); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
 
 .top { display: flex; align-items: center; gap: 12px; padding: 12px 16px 6px; position: sticky; top: 0; background: var(--bg); z-index: 5; }
-.tabs { margin-left: auto; display: flex; gap: 4px; background: var(--btn); border-radius: 12px; padding: 3px; }
-.tabs button { padding: 6px 11px; border-radius: 10px; background: transparent; font-size: 15px; }
-.tabs button.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
 .net { position: absolute; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top) + 44px); background: var(--warn); color: #fff; font-size: 12px; padding: 2px 10px; border-radius: 10px; }
 
 .tab { padding: 0 16px; max-width: 560px; margin: 0 auto; }
@@ -187,12 +185,6 @@ body.has-dock main.tab { padding-bottom: 96px; }
   --btn: #1a0e08; --btn-on: #b8693a; --btn-on-ink: #000;
 }
 :root[data-night="1"] .ic, :root[data-night="1"] .sw, :root[data-night="1"] .dot, :root[data-night="1"] .avatar { filter: brightness(.5) sepia(.7); }
-:root[data-night="1"] .card, :root[data-night="1"] .tile, :root[data-night="1"] .tabs button.on { box-shadow: none; }
-:root[data-night="1"] .toast, :root[data-night="1"] .dock .mini { box-shadow: none; }
-.nightbtn { background: transparent; padding: 4px 6px; font-size: 20px; margin-left: 4px; order: 3; }
-.nightbtn.auto { opacity: .45; }
-.top .tabs { order: 2; }
-.age { white-space: nowrap; font-size: 14px; font-weight: 500; color: var(--mute); margin-left: 4px; }
 
 /* the glance: one answer to "has she eaten, which side next" */
 .lastfeed .big1 { font-size: 34px; font-weight: 700; letter-spacing: -.02em; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
@@ -272,7 +264,6 @@ details.fold > a { display: inline-block; margin: 2px 0 12px; font-size: 15px; }
 .courses details.fold.in { flex: 1; min-width: 0; border-top: 0; }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
 .tag { font-size: 12px; background: var(--btn); color: var(--mute); padding: 2px 8px; border-radius: 8px; }
-@media (max-width: 400px) { .tabs button { padding: 6px 8px; font-size: 14px; } .top { gap: 8px; } }
 .warnsoft { background: var(--soft); color: var(--ink); border-radius: 12px; padding: 8px 12px; font-size: 14px; margin: 6px 0; }
 
 /* the baby's scene (pixel.js) */
@@ -295,3 +286,79 @@ body:has(#wardrobe) .scrim { background: transparent; }
 .dot, .colors .sw { border-radius: 3px; }
 :root[data-night="1"] .pxi { filter: brightness(.5) sepia(.7); }
 :root[data-night="1"] .ic .pxi { filter: none; }
+
+/* ---------- the pixel look: the app is her room. Wallpaper on top, the wooden floor is the tab bar, and what can be pressed is raised.
+   Pixel type for titles, numbers and buttons; the system font for anything longer than a line. ---------- */
+:root { --pix: "Jersey 10", -apple-system, system-ui, sans-serif; --edge: #3b2620; --wall: #f7dcc3; --floor: #dcae86; --floor2: #cb9a72; --shade: rgba(59,38,32,.14);
+  --bg: #fdf0e2; --card: #fffdf8; --ink: #3b2620; --mute: #80685b; --line: #eed9c5; --accent: #cf4437; --soft: #fbd9cf; --btn: #f9e4cf; --btn-on: #3b2620;
+  --ok: #3f8f5a; --pee: #f3c63f; --poo: #8a5a3b; --bar: calc(64px + env(safe-area-inset-bottom)); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --edge: #0d0908; --wall: var(--bg); --floor: #4a3327; --floor2: #3c291f; --shade: rgba(0,0,0,.28);
+  --bg: #241a16; --card: #35271f; --ink: #f7e6d6; --mute: #b79c8a; --line: #4a382e; --accent: #f0705f; --accent-ink: #241a16; --soft: #54302a; --btn: #46342a; --btn-on: #f7e6d6; --btn-on-ink: #241a16; --ok: #7cc48f; } }
+:root[data-night="1"] { --edge: #3a1d0f; --wall: #000; --floor: #0d0704; --floor2: #1a0d07; --shade: transparent;
+  --bg: #000; --card: #120a06; --ink: #b8693a; --mute: #7d4827; --line: #24130b; --accent: #c4552c; --accent-ink: #000; --soft: #1e0e07; --btn: #1a0e08; --btn-on: #b8693a; --btn-on-ink: #000; --ok: #a07a30; --pee: #7d5f1c; --poo: #5a3a26; }
+
+h1, h2, h3, h4, b, button, .timer, .lastfeed, .timeline .t, .timeline .w, .label, .day .dh, .toast, .net, .chart text, table.ped th { font-family: var(--pix); }
+.timeline .d, .count small, .tile small, .day .ds, .lastfeed .next, .steps p b, details.fold li b { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+/* Jersey 10 has one weight and runs small and narrow: no fake bold, and a size up everywhere (2, 5 and 8 must never look alike in a log) */
+h1, h2, h3, h4, b, button { font-weight: 400 !important; }
+h2 { font-size: 23px; color: var(--ink); text-transform: none; letter-spacing: 0; }
+button, .tags button, .subtabs button, #son .subtabs button, .back button, .colors button, .sheet .backrow button, .review button, .stale button { font-size: 20px; }
+.sheet h3 { font-size: 26px; } .chart h4 { font-size: 21px; } .chart h4 small { font: 13px -apple-system, system-ui, sans-serif; } .chart text { font-size: 13px; }
+.label { font-size: 18px; } .timeline .w { font-size: 21px; line-height: 1.15; } .timeline .t { font-size: 20px; } .timeline .d { font-size: 14px; margin-top: 2px; }
+.day .dh { font-size: 22px; } .toast { font-size: 20px; } .net { font-size: 16px; } table.ped th { font-size: 16px; }
+.tile b, .sheet .bigbtn, .big { font-size: 24px; } .sheet .big3 .bigbtn { font-size: 21px; } .tile .ic, .sheet .bigbtn .ic { line-height: 1; }
+.tile.feed small b { font-size: 22px; } .vitd, .sheet .actions button, .addw { font-size: 22px; }
+.meas b, .wt b { font-size: 34px; line-height: 1; } .steps b, details.fold summary, details.fold summary b, .pick { font-size: 21px; line-height: 1.15; } details.fold summary { font-family: var(--pix); font-weight: 400; }
+details.fold summary .mute { font: 13px/1.35 -apple-system, system-ui, sans-serif; } .steps .when { font-size: 14px; }
+.lastfeed .big1 { font-size: 46px; line-height: 1; } .lastfeed .side { font-size: 23px; line-height: 1.1; } .timer { font-size: 64px; }
+.review > b, .myths b { font-size: 21px; } .rail small { font-size: 17px; line-height: 1; } .dock .mt b { font-size: 32px; line-height: 1; } .dock .stopmini { font-size: 24px; }
+.lastfeed .big1, .timer { letter-spacing: 0; }
+.count b { font-size: 42px; line-height: .95; }
+
+/* a frame with its corner pixels missing: four hard shadows, no blur. --edge colours it */
+.card, .count, .day, .chart, details.fold:not(.in), .review, .wakeby, .warnbox, .warnsoft, .stale, .toast, .dock .mini, .avatar {
+  border-radius: 0; box-shadow: 0 -2px 0 var(--edge), 0 2px 0 var(--edge), -2px 0 0 var(--edge), 2px 0 0 var(--edge); }
+button { border-radius: 0; box-shadow: 0 -3px 0 var(--edge), 0 3px 0 var(--edge), -3px 0 0 var(--edge), 3px 0 0 var(--edge), inset 0 -4px 0 var(--shade); }
+.tile { box-shadow: 0 -3px 0 var(--edge), 0 3px 0 var(--edge), -3px 0 0 var(--edge), 3px 0 0 var(--edge), inset 0 -4px 0 var(--shade); }
+button:active { transform: none; box-shadow: 0 -3px 0 var(--edge), 0 3px 0 var(--edge), -3px 0 0 var(--edge), 3px 0 0 var(--edge), inset 0 4px 0 var(--shade); }
+button:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+.day > button, .day > button:active, .toast button, .grip, .bar button, .bar button:active { box-shadow: none; }
+.tile, .sheet .bigbtn, .big, .vitd, .back button, .rail button, .subtabs button, .sheet .backrow button, .dock .stopmini { border-radius: 0; }
+input, textarea, .segs .s select { border-radius: 0; background: var(--card); box-shadow: inset 0 0 0 2px var(--edge), inset 0 5px 0 var(--shade); }
+.big.next, .sheet .bigbtn.next { outline: 0; --edge: var(--accent); }
+.dot, .colors .sw, .legend i, .est, .tag, .lastfeed .side, .rail canvas, .pixel canvas, .dock .pulse, .courses > li::before, .steps li::before { border-radius: 0; }
+.dot, .colors .sw { border: 2px solid var(--edge); }
+.chart rect { rx: 0; }
+
+/* room between things now that frames sit outside them */
+.counts, .tiles, .seg2, .seg3, .colors, .sheet .big2, .sheet .big3, .sheet .actions { gap: 12px; }
+.segrow, .subtabs, .back { gap: 10px; }
+.counts { margin: 14px 2px; } .tiles { margin: 18px 3px; } .vitd { width: calc(100% - 6px); margin: 0 3px; }
+.card, .day, .chart, details.fold:not(.in) { margin: 16px 2px; }
+.subtabs { margin: 14px 3px 6px; } .addw { width: calc(100% - 6px); margin: 14px 3px 3px; }
+.rail { gap: 13px; padding: 4px 19px 5px; }
+.lastfeed .side { padding: 5px 10px; }
+
+/* the top: wallpaper, her portrait and her name */
+.top { background: var(--wall); padding: calc(env(safe-area-inset-top) + 10px) 18px 8px; }
+body { padding-top: 0; padding-bottom: calc(var(--bar) + 20px); }
+.top h1 { font-size: 32px; line-height: 1; gap: 13px; }
+h1 .avatar { border-radius: 0; image-rendering: pixelated; }
+.pixel { margin: 0 -16px 14px; border-bottom: 3px solid var(--edge); }
+
+/* the floor: tabs, and day / night at the end */
+.bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; height: var(--bar); padding: 6px max(8px, calc(50vw - 272px)) env(safe-area-inset-bottom); display: flex; gap: 4px;
+  background: repeating-linear-gradient(var(--floor) 0 15px, var(--floor2) 15px 18px); border-top: 3px solid var(--edge); }
+.tabs { flex: 3; display: flex; gap: 4px; }
+.bar button { flex: 1; min-width: 0; height: 52px; padding: 2px 0 0; background: transparent; color: var(--ink); font-size: 18px !important; line-height: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
+.bar button.on { background: var(--card); box-shadow: 0 -2px 0 var(--edge), 0 2px 0 var(--edge), -2px 0 0 var(--edge), 2px 0 0 var(--edge); }
+.bar .ic .pxi { width: 30px; height: 30px; }
+.nightbtn { margin-left: 4px; }
+
+/* what rises from the floor */
+.sheet, .dock .full { border-radius: 0; box-shadow: 0 -3px 0 var(--edge); }
+.dock:not(.open) { bottom: var(--bar); }
+.dock .mini { margin: 0 14px 14px; border-radius: 0; }
+body.has-dock main.tab { padding-bottom: 84px; }
+.toast { top: calc(env(safe-area-inset-top) + 14px); }
+.net { top: calc(env(safe-area-inset-top) + 20px); left: auto; right: 16px; transform: none; border-radius: 0; }

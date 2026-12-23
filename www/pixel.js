@@ -190,10 +190,10 @@ const Pixel = (() => {
     else if (!m.hungry) { b.p(x - 2, my - 1, C.line); b.r(x - 1, my, 3, 1, C.line); b.p(x + 2, my - 1, C.line); }
   }
 
-  function draw(m, t, night, giggle, spark, outfit) {
+  function draw(m, t, night, giggle, spark, outfit, bare) {  // bare = only her, no room
     const o = dressed(outfit), hat = HATS[o.hat], suit = SUITS[o.suit];
     const b = new Layer(), lively = giggle || m.happy;
-    room(b, m, night);
+    if (!bare) room(b, m, night);
     const y = 21 + (lively ? (t % 8 < 4 ? 0 : 1) : (t % 24 < 12 ? 0 : 1)), k = lively ? (t % 8 < 4 ? 1 : -1) : 0, x = CX, belly = 8 + m.full * 2;
     suit.back?.(b, x, belly);
     // arms (behind), body, feet, head: each with its own outline so the parts read at this size
@@ -228,7 +228,17 @@ const Pixel = (() => {
     return b.d;
   }
 
-  return { rhythm, mood, words, draw, dressed, RAILS, W, H, Layer, C };
+  // her portrait on red, n x n pixels: the avatar and the app icon
+  function portrait(n, outfit) {
+    const d = draw({ hungry: 0, full: .3 }, 5, false, false, false, outfit, true), x0 = CX - n / 2, y0 = 19 - n / 2, out = [];
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      const a = Math.floor(x + x0), c = y + y0;
+      out.push((c >= 0 && c < H && d[c * W + a]) || ((x + y) % 8 === 0 && y % 2 === 0 ? "#d5473f" : "#c8352f"));
+    }
+    return out;
+  }
+
+  return { portrait, rhythm, mood, words, draw, dressed, RAILS, W, H, Layer, C };
 })();
 if (typeof module !== "undefined") module.exports = Pixel;
 
@@ -246,6 +256,8 @@ if (typeof document !== "undefined") {
     for (let y = 0; y < canvas.height; y++) for (let x = 0; x < canvas.width; x++) { g.fillStyle = d[(y + y0) * Pixel.W + x + x0]; g.fillRect(x, y, 1, 1); }
   };
   const paint = () => { if (m) put(cv, Pixel.draw(m, t, isNight(), giggle > 0, spark > 0, outfit)); };
+  const face = $("#face");
+  const portrait = () => { if (face) { const g = face.getContext("2d"); Pixel.portrait(32, outfit).forEach((c, i) => { g.fillStyle = c; g.fillRect(i % 32, i / 32 | 0, 1, 1); }); } };
   const laugh = () => { giggle = 16; paint(); if (still.matches) setTimeout(() => { giggle = 0; paint(); }, 1500); };
   const step = () => {
     if (document.hidden || $("#ara").hidden) return;
@@ -255,7 +267,7 @@ if (typeof document !== "undefined") {
   // called by renderNow (every change, and every 30 s)
   window.renderPixel = () => {
     const theirs = Pixel.dressed(S.outfit);
-    if (!saving && JSON.stringify(theirs) !== JSON.stringify(outfit)) { outfit = theirs; thumbs(); }
+    if (!saving && JSON.stringify(theirs) !== JSON.stringify(outfit)) { outfit = theirs; thumbs(); portrait(); }
     clearInterval(timer);
     const cheer = S.events.filter(e => e.kind === "diaper" || e.kind === "vitd");
     if (seen && S.version >= 0 && cheer.some(e => !seen.has(e.id) && now() - e.start < 600000)) { spark = 32; if (still.matches) setTimeout(() => { spark = 0; paint(); }, 4000); }
@@ -275,7 +287,7 @@ if (typeof document !== "undefined") {
     put($("canvas", b), Pixel.draw(calm, 5, false, false, false, { ...outfit, [k]: b.dataset.item }), RAIL[k][1], RAIL[k][2]);
   });
   const wear = async o => {
-    outfit = Pixel.dressed({ ...outfit, ...o }); thumbs(); laugh();
+    outfit = Pixel.dressed({ ...outfit, ...o }); thumbs(); portrait(); laugh();
     saving++; try { await api("api/outfit", outfit); } finally { saving--; }
     window.renderPixel();  // not saved (offline): back to what she really wears
   };
@@ -296,5 +308,5 @@ if (typeof document !== "undefined") {
     };
   };
 
-  window.renderPixel();
+  portrait(); window.renderPixel();
 }

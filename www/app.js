@@ -116,7 +116,7 @@ function applyNight() {
   const p = pin(), on = p ? p.m === "on" : isNightHour(Date.now());
   document.documentElement.dataset.night = on ? "1" : "";
   $$('meta[name="theme-color"]').forEach(m => { m.dataset.day ??= m.content; m.content = on ? "#000000" : m.dataset.day; });
-  const b = $("#nightBtn"); b.textContent = on ? "🌙" : "☀️"; b.classList.toggle("auto", !p);
+  const b = $("#nightBtn"); b.innerHTML = `<span class="ic">${on ? "🌙" : "☀️"}</span>${p ? (on ? "Nit" : "Dia") : "Auto"}`;
   window.renderPixel?.();
 }
 $("#nightBtn").onclick = () => {
@@ -172,7 +172,6 @@ function renderNow() {
   // glance
   const last = feeds().find(e => e.end);
   const ns = nextSide(), ad = ageDays(t);
-  $("#age").textContent = ageLabel(ad);
   $("#lastfeed").innerHTML = run
     ? `<div class="big1"><span>Menjant</span><span class="side">${SIDE[run.data.segs[run.data.segs.length - 1].side]}</span></div><span class="next">des de les ${hm(run.start)}</span>`
     : last ? `<div class="big1"><span>${ago(last.start)}</span>${ns ? `<span class="side">toca ${SIDE[ns]}</span>` : ""}</div><span class="next">última a les ${hm(last.start)} · ${dur(last.end - last.start)}</span>`
@@ -479,7 +478,7 @@ function weightSheet(id) {
 }
 function weightCard() {
   const ws = weights(), b = birth();
-  if (!ws.length) return `<div class="card"><h2>Pes</h2><p class="mute">Encara cap pes. Comença pel de naixement (amb l'hora): així l'app sap la seva edat.</p><button class="addw" id="addW">＋ Afegeix un pes</button></div>`;
+  if (!ws.length) return `<div class="card"><h2>Pes</h2><p class="mute">Encara cap pes. Comença pel de naixement (amb l'hora): així l'app sap la seva edat.</p><button class="addw" id="addW">+ Afegeix un pes</button></div>`;
   const lastW = ws[ws.length - 1], prev = ws[ws.length - 2], ad = b ? (lastW.start - b.start) / DAY : null;
   const lines = [];
   if (b && lastW !== b) {
@@ -497,7 +496,7 @@ function weightCard() {
     ${lines.map(l => `<div class="mute">${l}</div>`).join("")}
     ${b ? growthChart(ws.map(w => [(w.start - b.start) / DAY, w.data.g / 1000]), WHO_WFA_GIRLS, { step: .5, dp: 1, base: b.data.g / 1000 }) : `<p class="mute">Afegeix el pes de naixement per veure la corba.</p>`}
     <ul class="wlist">${[...ws].reverse().map(w => `<li data-w="${w.id}"><span>${w.data.birth ? "👶 " : ""}${kg(w.data.g)}</span><span>${dayName(w.start)}${b && w !== b ? ` · ${ageLabel((w.start - b.start) / DAY)}` : ""}${w.data.where ? ` · ${esc(w.data.where)}` : ""}</span></li>`).join("")}</ul>
-    <button class="addw" id="addW">＋ Afegeix un pes</button></div>`;
+    <button class="addw" id="addW">+ Afegeix un pes</button></div>`;
 }
 // a measure over age on the WHO curves (P3–P97 band, P15/P85, median); pts = [[age days, value]]
 function growthChart(pts, T, o) {
@@ -547,7 +546,7 @@ function heightSheet(id) {
 }
 function heightCard() {
   const hs = heights(), b = birth();
-  if (!hs.length) return `<div class="card"><h2>Talla</h2><p class="mute">Encara cap talla. Apunta la del CAP o l'hospital.</p><button class="addw" id="addH">＋ Afegeix una talla</button></div>`;
+  if (!hs.length) return `<div class="card"><h2>Talla</h2><p class="mute">Encara cap talla. Apunta la del CAP o l'hospital.</p><button class="addw" id="addH">+ Afegeix una talla</button></div>`;
   const last = hs[hs.length - 1], prev = hs[hs.length - 2], ad = ageDays(last.start), lines = [];
   if (prev) { const d = last.data.cm - prev.data.cm; lines.push(`${d >= 0 ? "+" : "−"}${cm(Math.abs(d))} des del ${dayName(prev.start)}`); }
   const p = pctl(last.data.cm, last.start, WHO_LFA_GIRLS);
@@ -558,7 +557,7 @@ function heightCard() {
     ${lines.map(l => `<div class="mute">${l}</div>`).join("")}
     ${pts.length ? growthChart(pts, WHO_LFA_GIRLS, { step: 2, dp: 0 }) : ""}
     <ul class="wlist">${[...hs].reverse().map(h => `<li data-h="${h.id}"><span>${cm(h.data.cm)}</span><span>${dayName(h.start)}${b ? ` · ${ageLabel((h.start - b.start) / DAY)}` : ""}${h.data.where ? ` · ${esc(h.data.where)}` : ""}</span></li>`).join("")}</ul>
-    <button class="addw" id="addH">＋ Afegeix una talla</button></div>`;
+    <button class="addw" id="addH">+ Afegeix una talla</button></div>`;
 }
 
 // ---------- tap the name / avatar: her measures at a glance ----------
@@ -574,8 +573,8 @@ function measuresSheet() {
     ${row("⚖️", "Pes", w && kg(w.data.g), w, WHO_WFA_GIRLS, w && w.data.g / 1000)}
     ${row("📏", "Talla", h && cm(h.data.cm), h, WHO_LFA_GIRLS, h && h.data.cm)}
     <div class="actions">
-      <button class="primary" id="mW">＋ Pes</button>
-      <button class="primary" id="mH">＋ Talla</button>
+      <button class="primary" id="mW">+ Pes</button>
+      <button class="primary" id="mH">+ Talla</button>
     </div>
     <button class="addw" id="mAll">Corbes i historial a Pediatre</button>`);
   $("#mW").onclick = () => weightSheet(null);
