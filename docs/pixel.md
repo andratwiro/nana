@@ -20,7 +20,7 @@ hi apunta mai res.
   dir "ningú no ho ha apuntat". Febre i vòmits no hi surten.
 - **L'armari**: tocant el nadó riu i s'obre l'armari (barrets, roba, ulleres, i 🎲). El conjunt és
   compartit: tots els mòbils la veuen vestida igual (`data/outfit.json`, a part del registre).
-  Una peça nova = una entrada a `HATS`, `SUITS` o `SPECS` de `www/pixel.js`.
+  La castanyera i els gegants de Reus (els Indis) es posen amb el seu barret. Una peça nova = una entrada a `HATS`, `SUITS` o `SPECS` de `www/pixel.js`.
 - **Les icones**: cada emoji de l'app es canvia pel seu dibuix de 20 × 20 (`www/icons.js`). La resta del
   codi continua escrivint emojis; un emoji nou necessita un dibuix (`node --test` ho avisa).
 - S'atura quan no es veu; amb "redueix el moviment" del mòbil, queda quiet.
