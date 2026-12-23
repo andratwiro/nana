@@ -274,3 +274,18 @@ details.fold > a { display: inline-block; margin: 2px 0 12px; font-size: 15px; }
 .tag { font-size: 12px; background: var(--btn); color: var(--mute); padding: 2px 8px; border-radius: 8px; }
 @media (max-width: 400px) { .tabs button { padding: 6px 8px; font-size: 14px; } .top { gap: 8px; } }
 .warnsoft { background: var(--soft); color: var(--ink); border-radius: 12px; padding: 8px 12px; font-size: 14px; margin: 6px 0; }
+
+/* the Pixel skin's scene (pixel.js) */
+.pixel { margin: 8px 0 4px; }
+.pixel canvas { width: 100%; display: block; aspect-ratio: 2; image-rendering: pixelated; border-radius: 20px; cursor: pointer; }
+:root[data-night="1"] .pixel canvas { filter: brightness(.5) sepia(.7); }
+/* the wardrobe: the scene above stays bright while she changes */
+body:has(#wardrobe) .scrim { background: transparent; }
+.wardhead { display: flex; justify-content: space-between; align-items: center; }
+.sheet .wardhead h3 { margin: 0; }
+.rail { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 3px 16px; scrollbar-width: none; }
+.rail::-webkit-scrollbar { display: none; }
+.rail button { flex: 0 0 92px; padding: 5px 5px 7px; border-radius: 16px; }
+.rail canvas { width: 100%; display: block; image-rendering: pixelated; border-radius: 12px; }
+.rail small { display: block; margin-top: 4px; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:root[data-night="1"] .rail canvas { filter: brightness(.5) sepia(.7); }

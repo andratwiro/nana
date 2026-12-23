@@ -117,6 +117,7 @@ function applyNight() {
   document.documentElement.dataset.night = on ? "1" : "";
   $$('meta[name="theme-color"]').forEach(m => { m.dataset.day ??= m.content; m.content = on ? "#000000" : m.dataset.day; });
   const b = $("#nightBtn"); b.textContent = on ? "🌙" : "☀️"; b.classList.toggle("auto", !p);
+  window.renderPixel?.();
 }
 $("#nightBtn").onclick = () => {
   const on = document.documentElement.dataset.night === "1";
@@ -145,7 +146,7 @@ async function load() {
 function take(j) {
   if (!j || !j.events) return;
   skew = j.now - Date.now();
-  S = { events: j.events, version: j.version };
+  S = { events: j.events, version: j.version, outfit: j.outfit };
   try { localStorage.setItem("nana-state", JSON.stringify(j)); } catch {}
   render();
 }
@@ -212,6 +213,7 @@ function renderNow() {
     $("#stale").hidden = (t - run.start) < STALE_MIN * MIN;
     tick();
   }
+  window.renderPixel?.();
   // today
   const ol = $("#today");
   ol.innerHTML = s.ev.length ? s.ev.map(li).join("") : `<li class="empty">Res encara avui</li>`;
@@ -575,7 +577,9 @@ function measuresSheet() {
       <button class="primary" id="mW">＋ Pes</button>
       <button class="primary" id="mH">＋ Talla</button>
     </div>
-    <button class="addw" id="mAll">Corbes i historial a Pediatre</button>`);
+    <button class="addw" id="mAll">Corbes i historial a Pediatre</button>
+    ${skinRow()}`);
+  $("#skin").onclick = skinClick;
   $("#mW").onclick = () => weightSheet(null);
   $("#mH").onclick = () => heightSheet(null);
   $("#mAll").onclick = () => { closeSheet();
@@ -708,6 +712,6 @@ async function doShortcut() {
   if (DO === "stop") { if (running()) stopFeed(); else toast("No hi ha cap menjada en marxa"); }
 }
 if (DO) doShortcut();
-try { const c = JSON.parse(localStorage.getItem("nana-state") || "null"); if (c) { S = { events: c.events, version: -1 }; render(); } } catch {}
+try { const c = JSON.parse(localStorage.getItem("nana-state") || "null"); if (c) { S = { events: c.events, version: -1, outfit: c.outfit }; render(); } } catch {}
 load(); listen();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});

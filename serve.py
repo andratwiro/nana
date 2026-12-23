@@ -14,8 +14,9 @@
 #   height.data = {cm: number (0.1 cm), where?: str}      length lying down, as the pediatrician measures it
 # POST api/feed/start {"side": "next"} picks the other side from the last feed (phone shortcuts, Siri).
 # Live: GET /api/stream is SSE; every write bumps a version and each client refetches /api/state.
+# POST api/outfit {hat, suit, specs} = what the Pixel skin's baby wears, shared by every phone: data/outfit.json, not the log.
 # GET api/sleep = data/sleep.json if there is one (the Son tab's reading list; the page escapes every field), else {}.
-import html, json, os, sqlite3, threading, time, shutil, uuid, glob
+import html, json, os, re, sqlite3, threading, time, shutil, uuid, glob
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -74,7 +75,22 @@ def bump():
 def state():
     with db() as c:
         evs = [row(r) for r in c.execute("SELECT * FROM events ORDER BY start DESC")]
-    return {"version": version[0], "now": now_ms(), "events": evs}
+    return {"version": version[0], "now": now_ms(), "events": evs, "outfit": outfit()}
+
+def outfit():
+    try:
+        with open(os.path.join(DATA, "outfit.json"), encoding="utf-8") as f: o = json.load(f)
+        return o if isinstance(o, dict) else None
+    except (OSError, ValueError):
+        return None
+
+def save_outfit(body):  # names only; the page knows the pieces and falls back on one it doesn't
+    o = {k: body.get(k) for k in ("hat", "suit", "specs")}
+    if not all(isinstance(v, str) and re.fullmatch(r"[a-z]{1,20}", v) for v in o.values()): raise Bad("bad outfit")
+    f = os.path.join(DATA, "outfit.json")
+    with lock:
+        with open(f + ".tmp", "w", encoding="utf-8") as fh: json.dump(o, fh)
+        os.replace(f + ".tmp", f)
 
 def sleep_list():  # the family's own sleep reading list (Son > Cursos), optional, next to the log: data/sleep.json
     try:
@@ -264,7 +280,7 @@ class H(BaseHTTPRequestHandler):
             if n > 20000: raise Bad("too big")
             body = json.loads(self.rfile.read(n) or b"{}")
             if not isinstance(body, dict): raise Bad("bad body")
-            eid = act(p, body)
+            eid = save_outfit(body) if p == "/api/outfit" else act(p, body)
         except (Bad, ValueError, KeyError, TypeError) as e:
             return self.send(400, {"error": str(e)})
         bump()
