@@ -75,7 +75,7 @@ const Pixel = (() => {
   const shape = (b, fn) => { const l = new Layer(); fn(l); l.outline().onto(b); };
 
   // ---------- the wardrobe: x, y = the middle of her head; w = half the width of her body ----------
-  const K = "#2b2523", OR = "#f08a2c", NAVY = "#2f3a78", RED = "#d3302b", REDD = "#a8231f";
+  const K = "#2b2523", OR = "#f08a2c", NAVY = "#2f3a78", RED = "#d3302b", REDD = "#a8231f", TURQ = "#1f9ba3", GOLD = "#e9bd4c", WINE = "#a51f3d";
   const STAR = ["..X..", "XXXXX", ".XXX.", "XX.XX"];
   const tiger = x => (a, b) => (Math.abs(a - x) + (b % 4 < 2 ? 0 : 1)) % 4 === 2 ? K : OR;
   const curl = (l, x, y) => { l.e(x, y - 9, 7, 2.2, C.hair); l.r(x + 1, y - 13, 2, 2, C.hair); l.r(x - 1, y - 12, 2, 2, C.hair); };
@@ -107,7 +107,22 @@ const Pixel = (() => {
       l.r(x - 9, y - 10, 5, 1, REDD); l.r(x - 12, y - 7, 25, 3, "#fff"); l.e(x - 15, y - 9, 2.4, 2.4, "#fff"); } },
     llac: { n: "Llaç", on(l, x, y) {
       curl(l, x, y); for (const s of [-1, 1]) { l.e(x + 6 + s * 4, y - 10, 2.8, 3, C.pink); l.p(x + 6 + s * 4, y - 10, "#c95468"); } l.r(x + 5, y - 11, 3, 3, "#c95468"); } },
+    mocador: { n: "Mocador", on(l, x, y) {
+      l.e(x, y - 7, 12.8, 7, "#c8743a"); for (const s of [-1, 1]) { l.r(s < 0 ? x - 13 : x + 11, y - 5, 3, 12, "#c8743a"); l.r(s < 0 ? x - 11 : x + 9, y + 6, 3, 3, "#c8743a"); }
+      l.r(x - 9, y - 4, 19, 5, C.skin); l.r(x - 10, y - 5, 21, 1, "#a2572a");
+      for (const s of [-1, 1]) { l.r(s < 0 ? x - 9 : x + 1, y - 4, 9, 1, C.hair); l.r(s < 0 ? x - 9 : x + 4, y - 3, 6, 1, C.hair); l.r(s < 0 ? x - 9 : x + 7, y - 2, 3, 1, C.hair); }
+      for (const [a, b] of [[-8, -9], [-3, -11], [2, -9], [7, -11], [-5, -7], [5, -13], [-12, -1], [12, 1], [-12, 4], [12, 5]]) l.p(x + a, y + b, "#ffe3b0"); } },
+    plomes: { n: "Plomes", on(l, x, y) {
+      const hues = [RED, "#f2b632", "#3f8f5a", "#2f62b0", "#e9e2d0"];
+      for (let i = -4; i <= 4; i++) {  // nine feathers, fanned out: a coloured vane, a paler tip, the background between them
+        const h = 10 - Math.abs(i) * .7, c = hues[(i + 4) % 4];
+        for (let j = 0; j < h; j++) { const a = Math.round(x + i * 2.6 + i * j * .16), tip = j > h - 3; l.r(a, y - 9 - j, j < 3 || j > h - 1.5 ? 1 : 2, 1, tip ? hues[4] : c); }
+      }
+      l.r(x - 12, y - 4, 3, 9, C.hair); l.r(x + 10, y - 4, 3, 9, C.hair); l.r(x - 11, y - 6, 23, 2, C.hair);
+      l.r(x - 11, y - 9, 23, 3, TURQ); for (let a = -10; a <= 10; a++) l.p(x + a, y - 8 + [1, 0, -1, 0][Math.abs(a) % 4], GOLD); } },
   };
+  // a long skirt to the floor: from the waist down, a little wider every row
+  const skirt = (l, x, w, top, c) => { for (let y = top; y < 44; y++) { const h = Math.round(w + (y - top) * .6); for (let a = -h; a <= h; a++) l.p(x + a, y, c(a, y)); } };
   const SUITS = {
     bodi: { n: "Bodi", arm: C.suit, foot: C.suitd, on(l, x, w, m) { l.e(x, 36, w, 6.4, C.suit); l.e(x, 39.5, w - 1.5, 3.2, m.smelly ? C.dirty : C.nappy); } },
     tigre: { n: "Falda tigre", arm: K, foot: C.skin, on(l, x, w) {
@@ -122,6 +137,17 @@ const Pixel = (() => {
       shape(b, l => { l.e(x + w + 3, 40, 5, 2.4, "#6fae5a"); l.e(x + w + 7, 38, 2, 2, "#6fae5a"); l.p(x + w + 2, 37, C.yellow); l.p(x + w + 5, 36, C.yellow); }); },
       on(l, x, w) { l.e(x, 36, w, 6.4, "#6fae5a"); l.e(x, 37, 5, 5, "#d9e8a6"); l.r(x - 4, 35, 9, 1, "#b9cf86"); l.r(x - 4, 38, 9, 1, "#b9cf86"); } },
     mariner: { n: "Mariner", arm: "#fff", foot: NAVY, on: (l, x, w) => l.e(x, 36, w, 6.4, (a, b) => b % 3 === 0 ? "#3f62b5" : "#fff") },
+    // a costume with its own headwear (hat: put on with it)
+    castanyera: { n: "Castanyera", hat: "mocador", arm: "#8d3b4a", foot: "#c9a27a", long: true, back(b, x, w) {
+      const s = x + w + 10;  // her stove, with chestnuts on top and the fire inside
+      shape(b, l => { l.r(s - 4, 36, 9, 8, "#5d5a63"); l.r(s - 5, 35, 11, 2, "#7b7882"); for (const [a, c] of [[-3, 33], [0, 32], [3, 33]]) l.e(s + a, c, 1.6, 1.5, "#8a4a26"); });
+      b.r(s - 2, 39, 5, 3, "#f08a2c"); b.r(s - 1, 40, 3, 2, C.yellow); for (const a of [-3, 0, 3]) b.p(s + a, 32, "#d9a06a"); },
+      on(l, x, w) { l.e(x, 35, w, 5.6, "#8d3b4a"); skirt(l, x, w, 37, () => "#6b4a3a"); l.r(x - 5, 37, 11, 6, "#fff"); l.r(x - 5, 42, 11, 1, "#d9d0c8");
+        for (let j = 0; j < 4; j++) { l.p(x - 4 + j, 33 + j, "#c97a86"); l.p(x + 4 - j, 33 + j, "#c97a86"); } l.r(x - 1, 36, 3, 2, GOLD); } },
+    geganta: { n: "Geganta de Reus", hat: "plomes", arm: WINE, foot: "#fff", long: true, on(l, x, w) {
+      l.e(x, 35, w, 5.6, WINE); l.r(x - 3, 32, 7, 1, GOLD);
+      skirt(l, x, w, 36, (a, y) => y < 38 ? [RED, "#f2b632", "#2f62b0", "#3f8f5a", "#e9e2d0"][Math.abs(a * 2 + y) % 5]
+        : y === 39 ? GOLD : y < 41 ? WINE : y === 42 + [1, 0, -1, 0][Math.abs(a) % 4] ? GOLD : TURQ); } },
   };
   const lens = (b, x, y, rows, map) => b.s(x - 9, y + 1, rows, map);
   const SPECS = {
@@ -173,7 +199,7 @@ const Pixel = (() => {
     // arms (behind), body, feet, head: each with its own outline so the parts read at this size
     if (!m.eating) for (const s of [-1, 1]) if (!(s > 0 && m.hungry)) shape(b, l => l.e(x + s * (belly + 1.5), 35 - (k * s > 0 ? 3 : 0), suit.fluffy ? 2.9 : 2.3, suit.fluffy ? 2.8 : 2.3, suit.arm));
     shape(b, l => suit.on(l, x, belly, m));
-    for (const s of [-1, 1]) shape(b, l => l.e(x + s * 6, 42 - (k * s < 0 ? 2 : 0), 2.8, 2, suit.foot));
+    for (const s of [-1, 1]) shape(b, l => suit.long ? l.r(x + s * 5 - 1, 44 - (k * s < 0 ? 1 : 0), 3, 2, suit.foot) : l.e(x + s * 6, 42 - (k * s < 0 ? 2 : 0), 2.8, 2, suit.foot));
     shape(b, l => {
       l.e(x - 5, y + 4, 8.2, 6.6, C.skin); l.e(x + 5, y + 4, 8.2, 6.6, C.shade); l.e(x + 4, y + 3.4, 7.8, 6.2, C.skin); l.e(x, y, 12, 10.6, C.skin);
       hat.on(l, x, y);
@@ -261,7 +287,10 @@ if (typeof document !== "undefined") {
     thumbs();
     $$("#wardrobe .rail").forEach(r => { const b = $(".on", r); r.scrollLeft = b.offsetLeft - r.offsetLeft - (r.clientWidth - b.offsetWidth) / 2; });
     $("#wardrobe").onclick = ev => {
-      const b = ev.target.closest("[data-rail]"); if (b) return wear({ [b.dataset.rail]: b.dataset.item });
+      const b = ev.target.closest("[data-rail]"); if (b) {
+        const own = b.dataset.rail === "suit" && Pixel.RAILS.suit[b.dataset.item].hat;
+        return wear({ [b.dataset.rail]: b.dataset.item, ...(own ? { hat: own } : {}) });
+      }
       if (ev.target.closest("#dice")) wear(Object.fromEntries(Object.entries(Pixel.RAILS).map(([k, r]) => {
         const other = Object.keys(r).filter(x => x !== outfit[k]); return [k, other[Math.floor(Math.random() * other.length)]]; })));
     };
