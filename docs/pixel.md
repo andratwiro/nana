@@ -22,6 +22,9 @@ hi apunta mai res.
   compartit: tots els mòbils la veuen vestida igual (`data/outfit.json`, a part del registre).
   La castanyera i els gegants de Reus (els Indis) es posen amb el seu barret. Una peça nova = una entrada a `HATS`, `SUITS` o `SPECS` de `www/pixel.js`.
 - **L'estació**: ara hi ha un tió i un arbre de Nadal. Tocant el tió, caga un regal (només es veu al mòbil que el toca). Per treure'ls, `SEASON = null` a `www/pixel.js`.
+- **Els quadres**: menjades, pipís i caques d'avui, amb un punt per cada bolquer de l'objectiu; verd = fet. Tocar-los obre l'Historial.
+- **Els colors** (`app.css`), una feina cadascun: blau = menjar i accions, verd = fet, groc = pendent, vermell = avís, atura o esborra.
+  A la nit tot és ambre, menys els colors de la caca: aquests no es tenyeixen mai.
 - **Les icones**: cada emoji de l'app es canvia pel seu dibuix de 20 × 20 (`www/icons.js`). La resta del
   codi continua escrivint emojis; un emoji nou necessita un dibuix (`node --test` ho avisa).
 - S'atura quan no es veu; amb "redueix el moviment" del mòbil, queda quiet.
