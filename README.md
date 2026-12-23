@@ -36,8 +36,8 @@ Un registre compartit i en directe per cuidar un nadó acabat de néixer.
   recerca, en apartats plegables i amb les fonts. *Cursos*: una llista de cursos i llibres pròpia de cada família, si
   en poseu una a `data/sleep.json` (mira més avall).
 - **Mode nit** automàtic de 21 a 07 h. Sincronització en directe entre mòbils; es pot llegir sense connexió.
-- **Aspecte Píxel** (opcional, per mòbil): tocant el nom, una escena animada on el nadó té gana, fa pudor o dorm segons el
-  registre i el seu propi ritme. Toca'l per obrir l'armari. Mira [docs/pixel.md](docs/pixel.md).
+- **En píxels**: a dalt, una escena animada on el nadó té gana, fa pudor o dorm segons el registre i el seu propi ritme.
+  Toca'l per obrir l'armari. Mira [docs/pixel.md](docs/pixel.md).
 - S'instal·la com una app (PWA). A Android, mantén premuda la icona per a "Comença" / "Atura". Dos endpoints per a
   automatitzacions del mòbil: `POST api/feed/start {"side":"next"}` i `POST api/feed/stop {}`.
 
@@ -78,7 +78,7 @@ No hi ha inici de sessió: qualsevol que arribi al servidor pot llegir i canviar
 
 - `serve.py`: l'API i les regles de les escriptures (esdeveniments: feed, diaper, note, vitd, weight; mira el comentari
   de dalt de tot).
-- `www/app.js`: tota la interfície. `www/pixel.js`: l'aspecte Píxel (prova: `node --test`). `www/sleep.js`: la pestanya Son (els textos i la línia de temps són a dalt de tot). `www/who.js`: les taules LMS de l'OMS (pes i talla).
+- `www/app.js`: tota la interfície. `www/pixel.js`: l'escena i l'armari; `www/icons.js`: les icones (prova: `node --test`). `www/sleep.js`: la pestanya Son (els textos i la línia de temps són a dalt de tot). `www/who.js`: les taules LMS de l'OMS (pes i talla).
 - Prova els canvis amb un registre d'usar i llençar, mai amb un de real:
   `NANA_DATA=$(mktemp -d) NANA_PORT=8142 python3 serve.py`.
 - Idees benvingudes: la taula de l'OMS per a nens, textos en anglès, biberons, son.
