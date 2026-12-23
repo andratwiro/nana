@@ -103,7 +103,7 @@ const Pixel = (() => {
       temples(l, x, y); l.e(x, y - 10, 11.6, 5.4, RED); l.e(x + 6, y - 13, 7, 3.6, RED); l.e(x + 12, y - 9, 3.4, 5, RED);
       l.r(x + 5, y - 11, 5, 1, REDD); l.r(x + 9, y - 10, 1, 3, REDD); l.r(x - 11, y - 7, 23, 3, K); } },
     nadal: { n: "Nadal", on(l, x, y) {
-      temples(l, x, y); l.e(x, y - 9, 11, 5, RED); l.e(x - 4, y - 13, 6, 4.4, RED); l.e(x - 11, y - 12, 4, 3, RED);
+      temples(l, x, y); l.e(x, y - 10, 11, 5, RED); l.e(x - 4, y - 13, 6, 4.4, RED); l.e(x - 11, y - 12, 4, 3, RED);
       l.r(x - 9, y - 10, 5, 1, REDD); l.r(x - 12, y - 7, 25, 3, "#fff"); l.e(x - 15, y - 9, 2.4, 2.4, "#fff"); } },
     llac: { n: "Llaç", on(l, x, y) {
       curl(l, x, y); for (const s of [-1, 1]) { l.e(x + 6 + s * 4, y - 10, 2.8, 3, C.pink); l.p(x + 6 + s * 4, y - 10, "#c95468"); } l.r(x + 5, y - 11, 3, 3, "#c95468"); } },
@@ -160,6 +160,25 @@ const Pixel = (() => {
   const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   const dressed = o => Object.fromEntries(Object.entries(RAILS).map(([k, r]) => [k, has(r, o?.[k]) ? o[k] : FIRST[k]]));
 
+  // What stands in the room this season. Season over = SEASON = null.
+  const nadal = (b, t) => {
+    // the tree: three tiers, a star, lights that take turns
+    shape(b, l => l.r(82, 40, 4, 4, C.hair)); shape(b, l => l.r(79, 43, 10, 3, RED));
+    shape(b, l => { for (const [y, n, w] of [[18, 7, 1], [24, 8, 2], [31, 9, 3]]) for (let j = 0; j < n; j++) { const h = Math.round(w + j * .8); l.r(84 - h, y + j, 2 * h, 1, j === n - 1 ? "#2f6b45" : "#3f8f5a"); } });
+    b.s(81, 14, ["..X..", "XXXXX", ".XXX.", "XX.XX"], { X: C.yellow });
+    [[83, 21], [86, 23], [81, 27], [85, 28], [88, 30], [79, 36], [83, 34], [87, 35], [90, 38], [81, 38], [85, 38]].forEach(([x, y], i) => {
+      const lit = (Math.floor(t / 6) + i) % 3; b.r(x, y, 1, 1, lit ? [C.yellow, "#ff7a6b", "#a9dbf0"][i % 3] : "#2f6b45"); });
+    // the tió: a log on two legs under his blanket, looking at her
+    shape(b, l => { l.r(17, 42, 2, 4, "#96613f"); l.r(21, 42, 2, 4, "#96613f"); });
+    shape(b, l => { l.r(4, 35, 16, 8, "#96613f"); l.r(4, 41, 16, 2, "#7a4b2f"); l.e(20, 38.5, 4, 4.4, "#e3b98a"); });
+    shape(b, l => l.r(5, 34, 10, 8, RED));
+    for (let x = 5; x < 15; x++) for (let y = 34; y < 42; y++) if (x % 4 === 2 || y % 4 === 0) b.p(x, y, x % 4 === 2 && y % 4 === 0 ? "#fff" : "#f2b9a8");
+    shape(b, l => { l.r(17, 33, 7, 2, RED); l.r(16, 31, 6, 2, RED); l.r(14, 31, 3, 3, RED); });
+    b.r(17, 34, 7, 1, K);
+    b.r(18, 37, 1, 2, C.line); b.r(22, 37, 1, 2, C.line); b.r(20, 38, 1, 2, "#e2493f"); b.p(18, 40, C.line); b.r(19, 41, 3, 1, C.line); b.p(22, 40, C.line);
+  };
+  const SEASON = nadal;
+
   function room(b, m, night) {
     b.r(0, 0, W, 33, night ? "#39406b" : "#f7dcc3");
     for (let y = 4, k = 0; y < 32; y += 7, k++) for (let x = 4 + (k % 2) * 6; x < W; x += 12) b.p(x, y, night ? "#4a5282" : "#efc9a9");
@@ -193,7 +212,7 @@ const Pixel = (() => {
   function draw(m, t, night, giggle, spark, outfit, bare) {  // bare = only her, no room
     const o = dressed(outfit), hat = HATS[o.hat], suit = SUITS[o.suit];
     const b = new Layer(), lively = giggle || m.happy;
-    if (!bare) room(b, m, night);
+    if (!bare) { room(b, m, night); SEASON?.(b, t); }
     const y = 21 + (lively ? (t % 8 < 4 ? 0 : 1) : (t % 24 < 12 ? 0 : 1)), k = lively ? (t % 8 < 4 ? 1 : -1) : 0, x = CX, belly = 8 + m.full * 2;
     suit.back?.(b, x, belly);
     // arms (behind), body, feet, head: each with its own outline so the parts read at this size
