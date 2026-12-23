@@ -31,6 +31,13 @@ test("every piece of the wardrobe draws, and an unknown one falls back", () => {
   assert.deepEqual(P.dressed({ hat: "constructor", suit: "tigre" }), { hat: "gorra", suit: "tigre", specs: "res" });
 });
 
+test("the tió gives every present, and only where he stands", () => {
+  if (!P.TIO) return;  // out of season
+  P.TIO.gifts.forEach((_, gift) => { for (let n = 0; n < 30; n += 3)
+    assert.ok(P.draw({ hungry: 0, full: 0 }, 5, false, false, false, null, false, { n, gift }).every(c => /^#[0-9a-f]{3,6}$/i.test(c))); });
+  assert.deepEqual([P.TIO.at(12, 38), P.TIO.at(48, 30), P.TIO.at(14, 12)], [true, false, false]);
+});
+
 test("every scene draws only real colours", () => {
   for (const o of [{ asleep: true }, { eating: true, full: 1, smelly: true }, { hungry: 2, smelly: true }, { happy: true, sun: true }])
     for (const night of [false, true]) for (let t = 0; t < 60; t += 7)
