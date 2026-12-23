@@ -193,17 +193,44 @@ const Pixel = (() => {
   };
   const SEASON = nadal, TIO = SEASON === nadal ? { gifts: GIFTS.map(g => g.n), at: (x, y) => x < 26 && y > 28 } : null;
 
-  function room(b, m, night) {
-    b.r(0, 0, W, 33, night ? "#39406b" : "#f7dcc3");
-    for (let y = 4, k = 0; y < 32; y += 7, k++) for (let x = 4 + (k % 2) * 6; x < W; x += 12) b.p(x, y, night ? "#4a5282" : "#efc9a9");
-    b.r(0, 32, W, 1, night ? "#2a2f52" : "#c99b78"); b.r(0, 33, W, 15, night ? "#2f3459" : "#dcae86");
-    for (const y of [37, 42, 47]) b.r(0, y, W, 1, night ? "#282c4d" : "#cb9a72");
-    b.r(6, 5, 18, 16, night ? "#23274a" : "#ffffff"); b.r(8, 7, 14, 12, night ? "#141837" : "#a9dbf0");
-    if (night) { b.e(17, 11, 2.6, 2.6, C.yellow); b.e(18.4, 10.2, 2.2, 2.2, "#141837"); b.p(10, 16, "#fff"); b.p(11, 9, "#fff"); }
+  // The wall above her: three paintings, today's feeds, pees and poos, with a dot per nappy of the day's target.
+  const TOP = 15, PAINT = [3, 34, 65];
+  const DIGIT = [".XX.X..XX..XX..XX..XX..X.XX.", ".X..XX...X...X...X...X..XXX.", ".XX.X..X...X..X..X..X...XXXX", "XXX....X...X.XX....X...XXXX.", "X..XX..XX..XXXXX...X...X...X",
+    "XXXXX...X...XXX....X...XXXX.", ".XX.X...X...XXX.X..XX..X.XX.", "XXXX...X...X..X...X..X...X..", ".XX.X..XX..X.XX.X..XX..X.XX.", ".XX.X..XX..X.XXX...X...X.XX."].map(d => d.match(/..../g));
+  const MINI = [[["...n...", "..nnn..", ".bbbbb.", ".wwwww.", ".wmmmw.", ".wmmmw.", ".wwwww."], { n: C.shade, b: "#4f8fbf", w: "#7d9aa8", m: C.milk }],
+    [["...X...", "..XXX..", "..XXX..", ".XXXXX.", ".XLXXX.", ".XXXXX.", "..XXX.."], { X: "#dba21f", L: "#fff3c4" }],
+    [["...X...", "..XXX..", "..XXX..", ".XXXXX.", ".XWXWX.", "XXXXXXX", "XXXXXXX"], { X: "#8a5a3b", W: "#fff" }]];
+  // sky = real night: walls and floor go almost black, only she and the numbers are lit (nobody wants a lamp at 3 am)
+  function wall(counts, dim, sky) {
+    const b = new Layer(W, TOP);
+    b.r(0, 0, W, TOP, sky ? "#050505" : dim ? "#39406b" : "#f7dcc3");
+    for (const [y, x0] of [[5, 4], [12, 10]]) for (let x = x0; x < W; x += 12) b.p(x, y, sky ? "#1c1c1c" : dim ? "#4a5282" : "#efc9a9");
+    PAINT.forEach((x, i) => {
+      const [n, target] = counts[i] || [0, 0], done = target > 0 && n >= target;
+      const l = new Layer(W, TOP); l.r(x + 1, 1, 26, 13, sky ? "#4a3222" : "#a9744f"); l.outline().onto(b);
+      b.r(x + 2, 2, 24, 11, sky ? "#050505" : dim ? "#2a2028" : "#fffdf5");
+      b.s(x + 4, target ? 3 : 4, ...MINI[i]);
+      const ink = done ? (dim ? "#8fd6a3" : "#2f7d4b") : dim ? "#ffe2bd" : C.line, s = String(Math.min(n, 99));
+      [...s].forEach((c, k) => b.s(x + 14 + k * 5, target ? 3 : 4, DIGIT[c], { X: ink }));
+      for (let k = 0; k < Math.min(target, 6); k++) b.p(x + 14 + k * 2, 11, k < n ? ink : dim ? "#5a4a55" : "#dcc7b4");
+    });
+    return b.d;
+  }
+  // the whole picture: the wall with the paintings, then the room. dim = the evening room (night, or the phone's dark theme)
+  const scene = (counts, m, t, night, dim, ...rest) => wall(counts, dim, night).concat(draw({ ...m, dim }, t, night, ...rest));
+
+  function room(b, m, sky) {
+    const night = sky || m.dim, tone = (n, dim, day) => sky ? n : m.dim ? dim : day;
+    b.r(0, 0, W, 33, tone("#050505", "#39406b", "#f7dcc3"));
+    for (let y = 4, k = 0; y < 32; y += 7, k++) for (let x = 4 + (k % 2) * 6; x < W; x += 12) b.p(x, y, tone("#1c1c1c", "#4a5282", "#efc9a9"));
+    b.r(0, 32, W, 1, tone("#2c2c2c", "#2a2f52", "#c99b78")); b.r(0, 33, W, 15, tone("#121212", "#2f3459", "#dcae86"));
+    for (const y of [37, 42, 47]) b.r(0, y, W, 1, tone("#0a0a0a", "#282c4d", "#cb9a72"));
+    b.r(6, 5, 18, 16, night ? "#23274a" : "#ffffff"); b.r(8, 7, 14, 12, sky ? "#141837" : "#a9dbf0");
+    if (sky) { b.e(17, 11, 2.6, 2.6, C.yellow); b.e(18.4, 10.2, 2.2, 2.2, "#141837"); b.p(10, 16, "#fff"); b.p(11, 9, "#fff"); }
     else if (m.sun) { b.e(18, 11, 2.3, 2.3, C.yellow); for (const [x, y] of [[18, 7], [18, 15], [14, 11], [21, 14], [15, 8], [15, 14]]) b.p(x, y, C.yellow); }
     else { b.e(17, 12, 3, 2, "#fff"); b.e(14, 13, 2.2, 1.4, "#fff"); b.r(12, 13, 9, 2, "#fff"); }
     b.r(8, 13, 14, 1, night ? "#23274a" : "#ffffff"); b.r(12, 7, 1, 12, night ? "#23274a" : "#ffffff");
-    b.e(CX, 43, 27, 4.4, night ? "#7a4660" : "#e88e86"); b.e(CX, 43, 24, 3.1, night ? "#8d5570" : "#f3aaa0");
+    b.e(CX, 43, 27, 4.4, tone("#241c20", "#7a4660", "#e88e86")); b.e(CX, 43, 24, 3.1, tone("#30252a", "#8d5570", "#f3aaa0"));
   }
 
   function face(b, x, y, m, t, giggle) {
@@ -271,16 +298,16 @@ const Pixel = (() => {
     return out;
   }
 
-  return { TIO, portrait, rhythm, mood, words, draw, dressed, RAILS, W, H, Layer, C };
+  return { TIO, TOP, scene, portrait, rhythm, mood, words, draw, dressed, RAILS, W, H, Layer, C };
 })();
 if (typeof module !== "undefined") module.exports = Pixel;
 
 // ---------- on the page ----------
 if (typeof document !== "undefined") {
   const cv = $("#pixelCv");
-  const still = matchMedia("(prefers-reduced-motion: reduce)");
-  let t = 3, giggle = 0, spark = 0, seen = null, timer = 0, m = null, tio = null;
-  cv.width = Pixel.W; cv.height = Pixel.H;
+  const still = matchMedia("(prefers-reduced-motion: reduce)"), dark = matchMedia("(prefers-color-scheme: dark)");
+  let t = 3, giggle = 0, spark = 0, seen = null, timer = 0, m = null, tio = null, counts = [];
+  cv.width = Pixel.W; cv.height = Pixel.H + Pixel.TOP;
   const isNight = () => document.documentElement.dataset.night === "1";
   let outfit = Pixel.dressed(S.outfit), saving = 0;  // shared by every phone; while a pick is on its way, the pick wins
   // x0, y0 = the corner of the scene this canvas shows (the wardrobe's thumbnails are crops of it)
@@ -288,7 +315,7 @@ if (typeof document !== "undefined") {
     const g = canvas.getContext("2d");
     for (let y = 0; y < canvas.height; y++) for (let x = 0; x < canvas.width; x++) { g.fillStyle = d[(y + y0) * Pixel.W + x + x0]; g.fillRect(x, y, 1, 1); }
   };
-  const paint = () => { if (m) put(cv, Pixel.draw(m, t, isNight(), giggle > 0, spark > 0, outfit, false, tio)); };
+  const paint = () => { if (m) put(cv, Pixel.scene(counts, m, t, isNight(), isNight() || dark.matches, giggle > 0, spark > 0, outfit, false, tio)); };
   const face = $("#face");
   const portrait = () => { if (face) { const g = face.getContext("2d"); Pixel.portrait(32, outfit).forEach((c, i) => { g.fillStyle = c; g.fillRect(i % 32, i / 32 | 0, 1, 1); }); } };
   const laugh = () => { giggle = 16; paint(); if (still.matches) setTimeout(() => { giggle = 0; paint(); }, 1500); };
@@ -298,7 +325,8 @@ if (typeof document !== "undefined") {
     paint();
   };
   // called by renderNow (every change, and every 30 s)
-  window.renderPixel = () => {
+  window.renderPixel = today => {
+    if (today) counts = today;
     const theirs = Pixel.dressed(S.outfit);
     if (!saving && JSON.stringify(theirs) !== JSON.stringify(outfit)) { outfit = theirs; thumbs(); portrait(); }
     clearInterval(timer);
@@ -306,7 +334,7 @@ if (typeof document !== "undefined") {
     if (seen && S.version >= 0 && cheer.some(e => !seen.has(e.id) && now() - e.start < 600000)) { spark = 32; if (still.matches) setTimeout(() => { spark = 0; paint(); }, 4000); }
     if (S.version >= 0) seen = new Set(cheer.map(e => e.id));
     m = Pixel.mood(S.events, now(), isNight());
-    cv.setAttribute("aria-label", `${Pixel.words(m)}. Toca per obrir l'armari`);
+    cv.setAttribute("aria-label", `${Pixel.words(m)}. Avui: ${counts.map(([n, of], i) => `${n}${of ? ` de ${of}` : ""} ${["menjades", "pipís", "caques"][i]}`).join(", ")}. Toca-la per obrir l'armari`);
     paint();
     if (!still.matches) timer = setInterval(step, 120);
   };
@@ -330,7 +358,9 @@ if (typeof document !== "undefined") {
     const mine = tio; toast("Caga, tió!"); setTimeout(() => { if (tio === mine) toast(`Caga tió… ${all[gift]}`); }, still.matches ? 600 : 2000);
   };
   cv.onclick = ev => {
-    if (Pixel.TIO?.at(ev.offsetX / cv.clientWidth * Pixel.W, ev.offsetY / cv.clientHeight * Pixel.H)) return caga();
+    const x = ev.offsetX / cv.clientWidth * Pixel.W, y = ev.offsetY / cv.clientHeight * cv.height - Pixel.TOP;
+    if (y < 0) return $(".tabs [data-tab='hist']").click();  // the paintings: day by day
+    if (Pixel.TIO?.at(x, y)) return caga();
     laugh(); window.scrollTo(0, 0);
     openSheet(`<div id="wardrobe"><div class="wardhead"><h3>Armari</h3><button id="dice">🎲 Sorpresa</button></div>
       ${Object.entries(Pixel.RAILS).map(([k, r]) => `<div class="label">${RAIL[k][0]}</div><div class="rail">${Object.entries(r).map(([id, x]) =>

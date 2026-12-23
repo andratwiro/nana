@@ -173,8 +173,8 @@ function renderNow() {
   const last = feeds().find(e => e.end);
   const ns = nextSide(), ad = ageDays(t);
   $("#lastfeed").innerHTML = run
-    ? `<div class="big1"><span>Menjant</span><span class="side">${SIDE[run.data.segs[run.data.segs.length - 1].side]}</span></div><span class="next">des de les ${hm(run.start)}</span>`
-    : last ? `<div class="big1"><span>${ago(last.start)}</span>${ns ? `<span class="side">toca ${SIDE[ns]}</span>` : ""}</div><span class="next">última a les ${hm(last.start)} · ${dur(last.end - last.start)}</span>`
+    ? `<div class="big1"><span>Menjant</span></div><span class="next">des de les ${hm(run.start)}</span>`
+    : last ? `<div class="big1"><span>${ago(last.start)}</span></div><span class="next">última a les ${hm(last.start)} · ${dur(last.end - last.start)}</span>`
     : `Encara cap menjada`;
   // wake-by: only while she's under 3 weeks and not known to be back to birth weight (3 h by day, 4 h by night)
   const wb = $("#wakeby"), showWake = !run && last && ad != null && ad < 21 && !regainedAt();
@@ -192,9 +192,6 @@ function renderNow() {
     $("#rvDone").onclick = () => { store.set("nana-review-" + rv.id, "1"); renderNow(); };
   }
   const peeT = ad != null && ad < 5 ? Math.max(1, Math.floor(ad) + 1) : TARGET.pees, pooT = ad != null && ad < 42 ? 2 : 0;
-  $("#cFeeds").textContent = s.feeds;
-  $("#cPees").textContent = s.pees; $("#tPees").textContent = `/${peeT}`; $("#cPees").parentElement.classList.toggle("done", s.pees >= peeT);
-  $("#cPoos").textContent = s.poos; $("#tPoos").textContent = pooT ? `/${pooT}` : ""; $("#cPoos").parentElement.classList.toggle("done", !!pooT && s.poos >= pooT);
   const v = $("#vitd"); v.classList.toggle("done", s.vitd); v.textContent = s.vitd ? "Vitamina D ✓ feta" : "Vitamina D · pendent";
   // tiles + the pinned feed bar
   const lastD = S.events.find(e => e.kind === "diaper");
@@ -212,7 +209,7 @@ function renderNow() {
     $("#stale").hidden = (t - run.start) < STALE_MIN * MIN;
     tick();
   }
-  window.renderPixel?.();
+  window.renderPixel?.([[s.feeds, 0], [s.pees, peeT], [s.poos, pooT]]);  // the paintings on her wall: [today, target]
   // today
   const ol = $("#today");
   ol.innerHTML = s.ev.length ? s.ev.map(li).join("") : `<li class="empty">Res encara avui</li>`;
@@ -654,7 +651,7 @@ function renderCharts() {
   const days = allDays(14).reverse(), sums = days.map(summary);
   $("#charts").innerHTML = `
     <div class="chart"><h4>Menjades per dia</h4>${bars(days, [{ v: sums.map(s => s.feeds), c: "var(--accent)" }], { labels: true })}</div>
-    <div class="chart"><h4>Durada mitjana <small>minuts per menjada</small></h4>${bars(days, [{ v: sums.map(s => Math.round(s.avgMs / MIN)), c: "#c9a27e" }], { min: 30, labels: true })}</div>
+    <div class="chart"><h4>Durada mitjana <small>minuts per menjada</small></h4>${bars(days, [{ v: sums.map(s => Math.round(s.avgMs / MIN)), c: "var(--dur)" }], { min: 30, labels: true })}</div>
     <div class="chart"><h4>Bolquers per dia <small>objectiu 6 pipís</small></h4>${bars(days, [{ v: sums.map(s => s.pees), c: "var(--pee)" }, { v: sums.map(s => s.poos), c: "var(--poo)" }], { target: TARGET.pees, labels: true })}
       <div class="legend"><span><i style="background:var(--pee)"></i>pipís</span><span><i style="background:var(--poo)"></i>caques</span></div></div>`;
 }

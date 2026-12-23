@@ -41,12 +41,6 @@ h2 { font-size: 15px; margin: 0 0 10px; color: var(--mute); font-weight: 600; te
 .lastfeed { font-size: 20px; font-weight: 600; min-height: 27px; }
 .lastfeed .next { display: block; font-size: 15px; font-weight: 500; color: var(--mute); margin-top: 2px; }
 .lastfeed .next b { color: var(--accent); }
-.counts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
-.count { background: var(--card); border-radius: 16px; padding: 10px 12px; }
-.count b { font-size: 30px; font-variant-numeric: tabular-nums; }
-.count span { color: var(--mute); font-size: 17px; }
-.count small { display: block; color: var(--mute); font-size: 13px; }
-.count.done b { color: var(--ok); }
 .vitd { width: 100%; padding: 14px; font-weight: 600; background: var(--warn-soft); color: var(--warn); border-radius: 16px; }
 .vitd.done { background: var(--btn); color: var(--ok); }
 
@@ -184,11 +178,9 @@ body.has-dock main.tab { padding-bottom: 96px; }
   --pee: #7d5f1c; --poo: #5a3a26; --ok: #a07a30; --warn: #d0452a; --warn-soft: #2a0d07;
   --btn: #1a0e08; --btn-on: #b8693a; --btn-on-ink: #000;
 }
-:root[data-night="1"] .ic, :root[data-night="1"] .sw, :root[data-night="1"] .dot, :root[data-night="1"] .avatar { filter: brightness(.5) sepia(.7); }
 
 /* the glance: one answer to "has she eaten, which side next" */
 .lastfeed .big1 { font-size: 34px; font-weight: 700; letter-spacing: -.02em; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
-.lastfeed .side { font-size: 17px; font-weight: 600; color: var(--accent); background: var(--soft); padding: 4px 10px; border-radius: 12px; white-space: nowrap; }
 .wakeby { margin-top: 8px; font-size: 15px; color: var(--ink); background: var(--soft); border-radius: 12px; padding: 8px 12px; }
 .wakeby.due { background: var(--warn-soft); color: var(--warn); font-weight: 600; }
 .review { background: var(--soft); border-radius: 16px; padding: 12px 14px; margin: 4px 0 12px; font-size: 15px; }
@@ -268,8 +260,7 @@ details.fold > a { display: inline-block; margin: 2px 0 12px; font-size: 15px; }
 
 /* the baby's scene (pixel.js) */
 .pixel { margin: 8px 0 4px; }
-.pixel canvas { width: 100%; display: block; aspect-ratio: 2; image-rendering: pixelated; border-radius: 20px; cursor: pointer; }
-:root[data-night="1"] .pixel canvas { filter: brightness(.5) sepia(.7); }
+.pixel canvas { width: 100%; display: block; aspect-ratio: 96 / 63; image-rendering: pixelated; border-radius: 20px; cursor: pointer; }
 /* the wardrobe: the scene above stays bright while she changes */
 body:has(#wardrobe) .scrim { background: transparent; }
 .wardhead { display: flex; justify-content: space-between; align-items: center; }
@@ -279,26 +270,28 @@ body:has(#wardrobe) .scrim { background: transparent; }
 .rail button { flex: 0 0 92px; padding: 5px 5px 7px; border-radius: 16px; }
 .rail canvas { width: 100%; display: block; image-rendering: pixelated; border-radius: 12px; }
 .rail small { display: block; margin-top: 4px; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-:root[data-night="1"] .rail canvas { filter: brightness(.5) sepia(.7); }
 /* the icons (icons.js): drawn on 20 x 20, so 20 and 40 px are exact */
 .pxi { width: 20px; height: 20px; image-rendering: pixelated; vertical-align: -4px; }
 .ic .pxi { width: 40px; height: 40px; vertical-align: middle; }
 .dot, .colors .sw { border-radius: 3px; }
-:root[data-night="1"] .pxi { filter: brightness(.5) sepia(.7); }
-:root[data-night="1"] .ic .pxi { filter: none; }
 
 /* ---------- the pixel look: the app is her room. Wallpaper on top, the wooden floor is the tab bar, and what can be pressed is raised.
    Pixel type for titles, numbers and buttons; the system font for anything longer than a line. ---------- */
 :root { --pix: "Jersey 10", -apple-system, system-ui, sans-serif; --edge: #3b2620; --wall: #f7dcc3; --floor: #dcae86; --floor2: #cb9a72; --shade: rgba(59,38,32,.14);
-  --bg: #fdf0e2; --card: #fffdf8; --ink: #3b2620; --mute: #80685b; --line: #eed9c5; --accent: #cf4437; --soft: #fbd9cf; --btn: #f9e4cf; --btn-on: #3b2620;
-  --ok: #3f8f5a; --pee: #f3c63f; --poo: #8a5a3b; --bar: calc(64px + env(safe-area-inset-bottom)); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --edge: #0d0908; --wall: var(--bg); --floor: #4a3327; --floor2: #3c291f; --shade: rgba(0,0,0,.28);
-  --bg: #241a16; --card: #35271f; --ink: #f7e6d6; --mute: #b79c8a; --line: #4a382e; --accent: #f0705f; --accent-ink: #241a16; --soft: #54302a; --btn: #46342a; --btn-on: #f7e6d6; --btn-on-ink: #241a16; --ok: #7cc48f; } }
-:root[data-night="1"] { --edge: #3a1d0f; --wall: #000; --floor: #0d0704; --floor2: #1a0d07; --shade: transparent;
-  --bg: #000; --card: #120a06; --ink: #b8693a; --mute: #7d4827; --line: #24130b; --accent: #c4552c; --accent-ink: #000; --soft: #1e0e07; --btn: #1a0e08; --btn-on: #b8693a; --btn-on-ink: #000; --ok: #a07a30; --pee: #7d5f1c; --poo: #5a3a26; }
+  /* one job each: accent (blue) = feeding and actions, ok (green) = done, todo (yellow) = pending, warn (red) = warning, stop, delete */
+  --bg: #fdf0e2; --card: #fffdf8; --ink: #3b2620; --mute: #765e51; --line: #eed9c5; --btn: #f9e4cf; --btn-on: #3b2620; --btn-on-ink: #fff;
+  --accent: #2b6b99; --accent-ink: #fff; --soft: #dcecf5; --ok: #26693f; --todo: #ffd35c; --todo-ink: #3b2620; --warn: #b93226; --warn-ink: #fff; --warn-soft: #fbdcd3;
+  --pee: #e9b52f; --poo: #8a5a3b; --dur: #c9a27e; --bar: calc(64px + env(safe-area-inset-bottom)); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --edge: #12142a; --wall: #39406b; --floor: #2f3459; --floor2: #282c4d; --shade: rgba(0,0,0,.25);
+  --bg: #1c2040; --card: #2a2f55; --ink: #f7e9da; --mute: #bfbfda; --line: #3d4370; --btn: #3a4070; --btn-on: #f7e9da; --btn-on-ink: #1c2040;
+  --accent: #8fcbf0; --accent-ink: #12142a; --soft: #2c4a6b; --ok: #8fd6a3; --todo: #e9bd4c; --todo-ink: #12142a; --warn: #ff9a8a; --warn-ink: #12142a; --warn-soft: #55304a; --poo: #b98560; } }
+:root[data-night="1"] { --edge: #4a2612; --wall: #000; --floor: #0d0704; --floor2: #1a0d07; --shade: transparent;
+  --bg: #000; --card: #120a06; --ink: #c4733f; --mute: #b36d40; --line: #2e190e; --btn: #1a0e08; --btn-on: #371d0d; --btn-on-ink: #c9793f; --dur: #6e4a30;
+  --accent: #cf7f3f; --accent-ink: #000; --soft: #1e0f06; --ok: #a98a35; --todo: #241503; --todo-ink: #b87d30; --warn: #e2553a; --warn-ink: #000; --warn-soft: #2e0f08; --pee: #a07a22; --poo: #6e472e;
+  --amber: grayscale(1) brightness(.34) sepia(1) hue-rotate(-20deg) saturate(2.4); }
 
 h1, h2, h3, h4, b, button, .timer, .lastfeed, .timeline .t, .timeline .w, .label, .day .dh, .toast, .net, .chart text, table.ped th { font-family: var(--pix); }
-.timeline .d, .count small, .tile small, .day .ds, .lastfeed .next, .steps p b, details.fold li b { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+.timeline .d, .tile small, .day .ds, .lastfeed .next, .steps p b, details.fold li b { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
 /* Jersey 10 has one weight and runs small and narrow: no fake bold, and a size up everywhere (2, 5 and 8 must never look alike in a log) */
 h1, h2, h3, h4, b, button { font-weight: 400 !important; }
 h2 { font-size: 23px; color: var(--ink); text-transform: none; letter-spacing: 0; }
@@ -310,13 +303,12 @@ button, .tags button, .subtabs button, #son .subtabs button, .back button, .colo
 .tile.feed small b { font-size: 22px; } .vitd, .sheet .actions button, .addw { font-size: 22px; }
 .meas b, .wt b { font-size: 34px; line-height: 1; } .steps b, details.fold summary, details.fold summary b, .pick { font-size: 21px; line-height: 1.15; } details.fold summary { font-family: var(--pix); font-weight: 400; }
 details.fold summary .mute { font: 13px/1.35 -apple-system, system-ui, sans-serif; } .steps .when { font-size: 14px; }
-.lastfeed .big1 { font-size: 46px; line-height: 1; } .lastfeed .side { font-size: 23px; line-height: 1.1; } .timer { font-size: 64px; }
+.lastfeed .big1 { font-size: 46px; line-height: 1; } .timer { font-size: 64px; }
 .review > b, .myths b { font-size: 21px; } .rail small { font-size: 17px; line-height: 1; } .dock .mt b { font-size: 32px; line-height: 1; } .dock .stopmini { font-size: 24px; }
 .lastfeed .big1, .timer { letter-spacing: 0; }
-.count b { font-size: 42px; line-height: .95; }
 
 /* a frame with its corner pixels missing: four hard shadows, no blur. --edge colours it */
-.card, .count, .day, .chart, details.fold:not(.in), .review, .wakeby, .warnbox, .warnsoft, .stale, .toast, .dock .mini, .avatar {
+.card, .day, .chart, details.fold:not(.in), .review, .wakeby, .warnbox, .warnsoft, .stale, .toast, .dock .mini, .avatar {
   border-radius: 0; box-shadow: 0 -2px 0 var(--edge), 0 2px 0 var(--edge), -2px 0 0 var(--edge), 2px 0 0 var(--edge); }
 button { border-radius: 0; box-shadow: 0 -3px 0 var(--edge), 0 3px 0 var(--edge), -3px 0 0 var(--edge), 3px 0 0 var(--edge), inset 0 -4px 0 var(--shade); }
 .tile { box-shadow: 0 -3px 0 var(--edge), 0 3px 0 var(--edge), -3px 0 0 var(--edge), 3px 0 0 var(--edge), inset 0 -4px 0 var(--shade); }
@@ -326,18 +318,15 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
 .tile, .sheet .bigbtn, .big, .vitd, .back button, .rail button, .subtabs button, .sheet .backrow button, .dock .stopmini { border-radius: 0; }
 input, textarea, .segs .s select { border-radius: 0; background: var(--card); box-shadow: inset 0 0 0 2px var(--edge), inset 0 5px 0 var(--shade); }
 .big.next, .sheet .bigbtn.next { outline: 0; --edge: var(--accent); }
-.dot, .colors .sw, .legend i, .est, .tag, .lastfeed .side, .rail canvas, .pixel canvas, .dock .pulse, .courses > li::before, .steps li::before { border-radius: 0; }
+.dot, .colors .sw, .legend i, .est, .tag, .rail canvas, .pixel canvas, .dock .pulse, .courses > li::before, .steps li::before { border-radius: 0; }
 .dot, .colors .sw { border: 2px solid var(--edge); }
 .chart rect { rx: 0; }
 
 /* room between things now that frames sit outside them */
-.counts, .tiles, .seg2, .seg3, .colors, .sheet .big2, .sheet .big3, .sheet .actions { gap: 12px; }
 .segrow, .subtabs, .back { gap: 10px; }
-.counts { margin: 14px 2px; } .tiles { margin: 18px 3px; } .vitd { width: calc(100% - 6px); margin: 0 3px; }
 .card, .day, .chart, details.fold:not(.in) { margin: 16px 2px; }
 .subtabs { margin: 14px 3px 6px; } .addw { width: calc(100% - 6px); margin: 14px 3px 3px; }
 .rail { gap: 13px; padding: 4px 19px 5px; }
-.lastfeed .side { padding: 5px 10px; }
 
 /* the top: wallpaper, her portrait and her name */
 .top { background: var(--wall); padding: calc(env(safe-area-inset-top) + 10px) 18px 8px; }
@@ -362,3 +351,18 @@ h1 .avatar { border-radius: 0; image-rendering: pixelated; }
 body.has-dock main.tab { padding-bottom: 84px; }
 .toast { top: calc(env(safe-area-inset-top) + 14px); }
 .net { top: calc(env(safe-area-inset-top) + 20px); left: auto; right: 16px; transform: none; border-radius: 0; }
+:root[data-night="1"] :is(.pixel canvas, .rail canvas, .avatar, .pxi) { filter: var(--amber); }
+:root[data-night="1"] :is(.dot, .sw) { filter: brightness(.75); }
+
+/* the colours' jobs, where the old rules had red for everything */
+.vitd { background: var(--todo); color: var(--todo-ink); margin-top: 16px; }
+.vitd.done { background: var(--btn); color: var(--ok); }
+.stop, .dock .stopmini { background: var(--warn); color: var(--warn-ink); }
+.dock .pulse { background: var(--warn); }
+.toast button { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+:root[data-night="1"] .pxi[alt^="⚠"] { filter: brightness(.6); }  /* a warning stays yellow */
+:root[data-night="1"] :is(.stop, .dock .stopmini) { background: #4a150c; color: #f0745a; }
+:root[data-night="1"] .sheet .primary { background: #3d210f; color: #c9793f; }
+:root[data-night="1"] .chart rect { opacity: .5; }
+.colors button { line-height: 1; }
+.pixel { margin-bottom: 4px; }
