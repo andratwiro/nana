@@ -235,7 +235,7 @@ def act_switch(c, cur, side, pos, t):
     return cur["id"]
 
 TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
-         ".json": "application/json", ".webmanifest": "application/manifest+json", ".png": "image/png", ".svg": "image/svg+xml"}
+         ".json": "application/json", ".webmanifest": "application/manifest+json", ".png": "image/png", ".svg": "image/svg+xml", ".woff2": "font/woff2"}
 
 class H(BaseHTTPRequestHandler):
     server_version = "nana"; sys_version = ""
@@ -266,9 +266,9 @@ class H(BaseHTTPRequestHandler):
         if not (f.startswith(WWW + os.sep) or own(p.lstrip("/"))) or not os.path.isfile(f) or "/." in p:
             return self.send(404, b"not found", "text/plain")
         with open(f, "rb") as fh: data = fh.read()
-        if f.endswith(".html"):  # the app's name: NANA_NAME; the header shows the avatar instead when there is one
+        if f.endswith(".html"):  # the app's name: NANA_NAME; the header shows your own avatar.png, or the pixel baby in what she wears
             name = html.escape(NAME)
-            head = f'<img class="avatar" src="avatar.png" alt="{name}">' if own("avatar.png") else name
+            head = f'<img class="avatar" src="avatar.png" alt="{name}">' if own("avatar.png") else '<canvas id="face" class="avatar" width="32" height="32"></canvas>'
             data = data.replace(b"{{HEAD}}", head.encode()).replace(b"{{NAME}}", name.encode())
         elif f.endswith(".webmanifest"): data = data.replace(b"{{NAME}}", json.dumps(NAME)[1:-1].encode())
         self.send(200, data, TYPES.get(os.path.splitext(f)[1], "application/octet-stream"))

@@ -58,7 +58,7 @@ python3 serve.py            # http://127.0.0.1:8141/
 | `NANA_HOST`   | `127.0.0.1` | adreça on escoltar                                           |
 | `NANA_PORT`   | `8141`      | port                                                         |
 | `NANA_DATA`   | `./data`    | on es guarden `nana.db` i les còpies diàries (les últimes 60) |
-| `NANA_AVATAR` | (cap)       | una carpeta fora del repo amb la teva `avatar.png` (surt a dalt en lloc del nom) i/o `icon-180.png`, `icon-192.png`, `icon-512.png` (la icona de l'app) |
+| `NANA_AVATAR` | (cap)       | una carpeta fora del repo amb la teva `avatar.png` (surt a dalt en lloc del nadó en píxels) i/o `icon-180.png`, `icon-192.png`, `icon-512.png` (la icona de l'app) |
 
 La pestanya Son > Cursos llegeix `data/sleep.json` si hi és (fora del repo, al costat del registre):
 
