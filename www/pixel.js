@@ -1,5 +1,5 @@
 "use strict";
-// The Pixel skin (docs/pixel.md): a small animated scene on Ara that acts out the log. It only reads S.events, never writes.
+// The baby (docs/pixel.md): a small animated scene on Ara that acts out the log. It only reads S.events, never writes.
 // Top half = the rules (pure, tests/pixel.test.js); bottom half = the drawing.
 const Pixel = (() => {
   const H1 = 3600000, D1 = 24 * H1;
@@ -56,8 +56,8 @@ const Pixel = (() => {
   const BOTTLE = ["...n...", "..nnn..", ".bbbbb.", ".wmmmw.", ".wmmmw.", ".wmmmw.", ".wwwww."];
 
   class Layer {
-    constructor() { this.d = new Array(W * H).fill(null); }
-    p(x, y, c) { x = Math.round(x); y = Math.round(y); if (x >= 0 && y >= 0 && x < W && y < H) this.d[y * W + x] = c; }
+    constructor(w = W, h = H) { this.w = w; this.h = h; this.d = new Array(w * h).fill(null); }
+    p(x, y, c) { x = Math.round(x); y = Math.round(y); if (x >= 0 && y >= 0 && x < this.w && y < this.h) this.d[y * this.w + x] = c; }
     r(x, y, w, h, c) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) this.p(x + i, y + j, c); }
     e(cx, cy, rx, ry, c) {
       for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++)
@@ -65,7 +65,7 @@ const Pixel = (() => {
     }
     s(x, y, rows, map) { rows.forEach((row, j) => [...row].forEach((ch, i) => { if (map[ch]) this.p(x + i, y + j, map[ch]); })); }
     outline() {
-      const o = this.d.slice(), at = (x, y) => x >= 0 && y >= 0 && x < W && y < H && o[y * W + x];
+      const W = this.w, H = this.h, o = this.d.slice(), at = (x, y) => x >= 0 && y >= 0 && x < W && y < H && o[y * W + x];
       for (let y = 0; y < H; y++) for (let x = 0; x < W; x++)
         if (!o[y * W + x] && (at(x + 1, y) || at(x - 1, y) || at(x, y + 1) || at(x, y - 1))) this.d[y * W + x] = C.line;
       return this;
@@ -202,17 +202,16 @@ const Pixel = (() => {
     return b.d;
   }
 
-  return { rhythm, mood, words, draw, dressed, RAILS, W, H };
+  return { rhythm, mood, words, draw, dressed, RAILS, W, H, Layer, C };
 })();
 if (typeof module !== "undefined") module.exports = Pixel;
 
 // ---------- on the page ----------
 if (typeof document !== "undefined") {
-  const box = $("#pixel"), cv = $("#pixelCv");
+  const cv = $("#pixelCv");
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   let t = 3, giggle = 0, spark = 0, seen = null, timer = 0, m = null;
   cv.width = Pixel.W; cv.height = Pixel.H;
-  const on = () => store.get("nana-skin") === "pixel";
   const isNight = () => document.documentElement.dataset.night === "1";
   let outfit = Pixel.dressed(S.outfit), saving = 0;  // shared by every phone; while a pick is on its way, the pick wins
   // x0, y0 = the corner of the scene this canvas shows (the wardrobe's thumbnails are crops of it)
@@ -231,9 +230,7 @@ if (typeof document !== "undefined") {
   window.renderPixel = () => {
     const theirs = Pixel.dressed(S.outfit);
     if (!saving && JSON.stringify(theirs) !== JSON.stringify(outfit)) { outfit = theirs; thumbs(); }
-    box.hidden = !on();
     clearInterval(timer);
-    if (!on()) return;
     const cheer = S.events.filter(e => e.kind === "diaper" || e.kind === "vitd");
     if (seen && S.version >= 0 && cheer.some(e => !seen.has(e.id) && now() - e.start < 600000)) { spark = 32; if (still.matches) setTimeout(() => { spark = 0; paint(); }, 4000); }
     if (S.version >= 0) seen = new Set(cheer.map(e => e.id));
@@ -270,14 +267,5 @@ if (typeof document !== "undefined") {
     };
   };
 
-  // the switch, in the sheet behind the name / avatar
-  window.skinRow = () => `<div class="label">Aspecte</div><div class="seg2" id="skin">
-    <button data-skin="classic" class="${on() ? "" : "on"}">Clàssic</button><button data-skin="pixel" class="${on() ? "on" : ""}">Píxel</button></div>`;
-  window.skinClick = ev => {
-    const b = ev.target.closest("[data-skin]"); if (!b) return;
-    store.set("nana-skin", b.dataset.skin);
-    $$("#skin button").forEach(x => x.classList.toggle("on", x === b));
-    window.renderPixel();
-  };
   window.renderPixel();
 }

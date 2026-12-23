@@ -1,8 +1,7 @@
-# L'aspecte Píxel
+# El nadó en píxels
 
-Un segon aspecte per a la pestanya *Ara*: una escena petita, en píxels i animada, on el nadó fa el que diu el registre.
-Es tria tocant el nom o l'avatar: **Clàssic** (per defecte) o **Píxel**. Cada mòbil recorda el seu.
-L'escena només llegeix el registre: no hi apunta mai res, i les hores, els recomptes i els botons no canvien.
+Una escena petita, en píxels i animada, a dalt de la pestanya *Ara*: el nadó fa el que diu el registre. Només el llegeix: no
+hi apunta mai res.
 
 | Es veu | Quan |
 |---|---|
@@ -22,4 +21,6 @@ L'escena només llegeix el registre: no hi apunta mai res, i les hores, els reco
 - **L'armari**: tocant el nadó riu i s'obre l'armari (barrets, roba, ulleres, i 🎲). El conjunt és
   compartit: tots els mòbils la veuen vestida igual (`data/outfit.json`, a part del registre).
   Una peça nova = una entrada a `HATS`, `SUITS` o `SPECS` de `www/pixel.js`.
+- **Les icones**: cada emoji de l'app es canvia pel seu dibuix de 20 × 20 (`www/icons.js`). La resta del
+  codi continua escrivint emojis; un emoji nou necessita un dibuix (`node --test` ho avisa).
 - S'atura quan no es veu; amb "redueix el moviment" del mòbil, queda quiet.

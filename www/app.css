@@ -275,7 +275,7 @@ details.fold > a { display: inline-block; margin: 2px 0 12px; font-size: 15px; }
 @media (max-width: 400px) { .tabs button { padding: 6px 8px; font-size: 14px; } .top { gap: 8px; } }
 .warnsoft { background: var(--soft); color: var(--ink); border-radius: 12px; padding: 8px 12px; font-size: 14px; margin: 6px 0; }
 
-/* the Pixel skin's scene (pixel.js) */
+/* the baby's scene (pixel.js) */
 .pixel { margin: 8px 0 4px; }
 .pixel canvas { width: 100%; display: block; aspect-ratio: 2; image-rendering: pixelated; border-radius: 20px; cursor: pointer; }
 :root[data-night="1"] .pixel canvas { filter: brightness(.5) sepia(.7); }
@@ -289,3 +289,9 @@ body:has(#wardrobe) .scrim { background: transparent; }
 .rail canvas { width: 100%; display: block; image-rendering: pixelated; border-radius: 12px; }
 .rail small { display: block; margin-top: 4px; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 :root[data-night="1"] .rail canvas { filter: brightness(.5) sepia(.7); }
+/* the icons (icons.js): drawn on 20 x 20, so 20 and 40 px are exact */
+.pxi { width: 20px; height: 20px; image-rendering: pixelated; vertical-align: -4px; }
+.ic .pxi { width: 40px; height: 40px; vertical-align: middle; }
+.dot, .colors .sw { border-radius: 3px; }
+:root[data-night="1"] .pxi { filter: brightness(.5) sepia(.7); }
+:root[data-night="1"] .ic .pxi { filter: none; }

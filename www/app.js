@@ -577,9 +577,7 @@ function measuresSheet() {
       <button class="primary" id="mW">＋ Pes</button>
       <button class="primary" id="mH">＋ Talla</button>
     </div>
-    <button class="addw" id="mAll">Corbes i historial a Pediatre</button>
-    ${skinRow()}`);
-  $("#skin").onclick = skinClick;
+    <button class="addw" id="mAll">Corbes i historial a Pediatre</button>`);
   $("#mW").onclick = () => weightSheet(null);
   $("#mH").onclick = () => heightSheet(null);
   $("#mAll").onclick = () => { closeSheet();

@@ -14,7 +14,7 @@
 #   height.data = {cm: number (0.1 cm), where?: str}      length lying down, as the pediatrician measures it
 # POST api/feed/start {"side": "next"} picks the other side from the last feed (phone shortcuts, Siri).
 # Live: GET /api/stream is SSE; every write bumps a version and each client refetches /api/state.
-# POST api/outfit {hat, suit, specs} = what the Pixel skin's baby wears, shared by every phone: data/outfit.json, not the log.
+# POST api/outfit {hat, suit, specs} = what the pixel baby wears, shared by every phone: data/outfit.json, not the log.
 # GET api/sleep = data/sleep.json if there is one (the Son tab's reading list; the page escapes every field), else {}.
 import html, json, os, re, sqlite3, threading, time, shutil, uuid, glob
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
