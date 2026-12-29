@@ -57,6 +57,7 @@ test("every festa draws, tapped or not, day and night", () => {
     for (const tap of [null, ...(f.tap?.out || []).flatMap((_, gift) => [0, 3, 8, 14, 22, 40, 99].map(n => ({ n, gift })))])
       assert.ok(P.draw({ hungry: 0, full: 0 }, 5 + (tap?.n || 0), night, false, false, null, false, run, tap).every(c => /^#[0-9a-f]{3,6}$/i.test(c)), f.id);
   }
+  for (const f of P.FESTES) if (f.id !== "vintn") assert.ok(f.wear.suit?.length, `${f.id} has no costume of its own`);
   assert.ok(!P.FESTES.find(f => f.id === "vintn").tap);
   const tio = P.FESTES.find(f => f.id === "nadal").tap; assert.deepEqual([tio.at(12, 38), tio.at(48, 30), tio.at(14, 12)], [true, false, false]);
   for (const f of P.FESTES) if (f.tap) assert.ok(!f.tap.at(48, 25), f.id);  // she herself always opens the wardrobe
