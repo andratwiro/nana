@@ -297,8 +297,8 @@ Festes.add(kit => {
     { id: "santjordi", n: "Sant Jordi", when: fixed(4, 20, 4, 23), draw: santjordi, wear: { hat: ["barretina", "elm"], suit: ["cavallera"] }, tap: { at: right, say: "El drac obre la boca…", out: ["…i li surten roses!", "…i demana un conte!", "…i fa un rotet!"] } },
     // the day moves: write it here when it's known ({ year: day }); a year without one takes the first Sunday of March
     { id: "trestombs", n: "Tres Tombs", when: y => { const d = { 2027: day(2027, 5, 9) }[y] || nth(y, 3, 0, 1); return [plus(d, -6), d]; }, draw: trestombs, wear: { hat: ["traginer"] }, tap: { at: right, say: "Arri, arri!", out: ["Tatanet!", "Un tomb!", "Dos tombs!", "Tres tombs!"] } },
-    // Wednesday to Sunday, the third weekend of May
-    { id: "trapezi", n: "Trapezi", when: y => [plus(nth(y, 5, 0, 3), -4), nth(y, 5, 0, 3)], draw: trapezi, wear: { hat: ["pallasso"], specs: ["nas"] }, tap: { at: right, say: "Més difícil encara!", out: ["Hop!", "Tatxan!", "Aplaudiments!"] } },
+    // the third weekend of May, more or less: some days either side
+    { id: "trapezi", n: "Trapezi", when: y => [plus(nth(y, 5, 0, 3), -8), plus(nth(y, 5, 0, 3), 2)], draw: trapezi, wear: { hat: ["pallasso"], specs: ["nas"] }, tap: { at: right, say: "Més difícil encara!", out: ["Hop!", "Tatxan!", "Aplaudiments!"] } },
     { id: "corpus", n: "Corpus", when: y => [plus(easter(y), 60), plus(easter(y), 63)], draw: corpus, wear: { hat: ["flors"] }, tap: { at: right, say: "L'ou com balla!", out: ["I no es trenca!", "Amunt!", "Quin equilibri!"] } },
     { id: "santjoan", n: "Sant Joan", when: fixed(6, 21, 6, 23), draw: santjoan, wear: { hat: ["flors"] }, tap: { at: right, say: "La nit més curta…", out: ["…i la que menys dorm!", "…amb coca de cireres!", "…salta la foguera!"] } },
     { id: "santpere", n: "Sant Pere", when: fixed(6, 24, 6, 29), draw: santpere, faces: r => r.date.getDate() === 28 ? "orgull" : "", wear: { hat: ["plomes"], suit: ["geganta"] }, tap: { at: (x, y) => left(x, y) || right(x, y), slow: 4200, say: "La Tronada!", out: ["Visca Sant Pere!", "Visca la Festa Major!", "Visca Reus!"] } },
