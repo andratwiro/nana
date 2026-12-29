@@ -41,7 +41,7 @@ test("the calendar repeats itself every year", () => {
   // Easter: 28 March 2027, 16 April 2028, 1 April 2029
   assert.deepEqual([on(2027, 3, 28), on(2028, 4, 16), on(2029, 4, 1), on(2027, 3, 30)], [["pasqua"], ["pasqua"], ["pasqua"], []]);
   assert.deepEqual([on(2027, 2, 3), on(2027, 2, 4), on(2027, 2, 10), on(2027, 2, 11), on(2027, 5, 27)], [[], ["carnaval"], ["carnaval"], [], ["corpus"]]);
-  assert.deepEqual([on(2027, 5, 9), on(2027, 5, 16), on(2026, 3, 1)], [["trestombs"], ["trapezi"], ["trestombs"]]);
+  assert.deepEqual([on(2027, 5, 9), on(2027, 5, 16), on(2027, 5, 18), on(2026, 3, 1)], [["trestombs", "trapezi"], ["trapezi"], ["trapezi"], ["trestombs"]]);
   const b = new Date(2025, 9, 28, 4).getTime();  // born on a feast: hers is shorter, so it is the one you see
   assert.deepEqual([on(2026, 10, 27, b), on(2025, 10, 28, b)], [["aniversari", "castanyada"], ["castanyada"]]);
 });
