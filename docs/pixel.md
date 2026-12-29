@@ -20,8 +20,16 @@ hi apunta mai res.
   dir "ningú no ho ha apuntat". Febre i vòmits no hi surten.
 - **L'armari**: tocant el nadó riu i s'obre l'armari (barrets, roba, ulleres, i 🎲). El conjunt és
   compartit: tots els mòbils la veuen vestida igual (`data/outfit.json`, a part del registre).
-  La castanyera i els gegants de Reus (els Indis) es posen amb el seu barret. Una peça nova = una entrada a `HATS`, `SUITS` o `SPECS` de `www/pixel.js`.
-- **L'estació**: ara hi ha un tió i un arbre de Nadal. Tocant el tió, caga un regal (només es veu al mòbil que el toca). Per treure'ls, `SEASON = null` a `www/pixel.js`.
+  La castanyera i els gegants de Reus (els Indis) es posen amb el seu barret, els dies que toca. Una peça nova = una entrada a `HATS`, `SUITS` o `SPECS` de `www/pixel.js`.
+- **Les festes** (`www/festes.js`): l'habitació canvia sola segons el calendari, cada any: Reis (i l'Home dels Nassos el 31), Carnaval, 8M, Pasqua,
+  Sant Jordi, Tres Tombs, Trapezi, Corpus, Sant Joan, Sant Pere, estiu, Misericòrdia, Castanyada, l'aniversari (surt del pes de naixement; una espelma
+  per any), 25N i Nadal. Si n'hi ha dues alhora, es veu la més curta. Tocant-la passa alguna cosa (el tió caga, el drac treu roses…), només al mòbil que
+  la toca; el 25N no té broma. A la nit s'enfosqueix.
+- **Els dies que ballen** es calculen (Pasqua, Carnaval, Corpus). Els Tres Tombs s'escriuen a `festes.js` quan se sap el dia; el Trapezi és el tercer cap de setmana de maig.
+- **La roba de festa** (`wear`) només surt a l'armari els seus dies. Quan la festa s'acaba, torna a l'últim conjunt de cada dia (`day` a `data/outfit.json`).
+- **Una ullada**: els tres punts gairebé amagats al peu de l'armari passen les festes una per una, només en aquell mòbil; en tancar l'armari torna la d'avui.
+- **Festes de casa**: un `data/festes.js` amb el mateix format (`Festes.add(kit => ({ festes, hat, suit, specs }))`) s'afegeix a les altres i no surt mai d'allà.
+  És codi que s'executa a la pàgina: només el que hagis escrit tu.
 - **Els quadres**: menjades, pipís i caques d'avui, amb un punt per cada bolquer de l'objectiu; verd = fet. Tocar-los obre l'Historial.
 - **Els colors** (`app.css`), una feina cadascun: blau = menjar i accions, verd = fet, groc = pendent, vermell = avís, atura o esborra.
   A la nit tot és ambre, menys els colors de la caca: aquests no es tenyeixen mai.

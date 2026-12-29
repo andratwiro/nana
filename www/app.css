@@ -265,6 +265,7 @@ details.fold > a { display: inline-block; margin: 2px 0 12px; font-size: 15px; }
 body:has(#wardrobe) .scrim { background: transparent; }
 .wardhead { display: flex; justify-content: space-between; align-items: center; }
 .sheet .wardhead h3 { margin: 0; }
+#peek { display: block; margin: 10px auto -6px; padding: 6px 18px; background: none; border: 0; box-shadow: none; color: var(--mute); opacity: .45; font-size: 17px; }  /* half hidden on purpose: a look at the other festes */
 .rail { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 3px 16px; scrollbar-width: none; }
 .rail::-webkit-scrollbar { display: none; }
 .rail button { flex: 0 0 92px; padding: 5px 5px 7px; border-radius: 16px; }

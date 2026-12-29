@@ -8,7 +8,7 @@ test("every icon draws, inside its square", () => {
   }
 });
 test("every emoji the app writes has a drawing", () => {
-  for (const f of ["index.html", "app.js", "sleep.js", "pixel.js"]) {
+  for (const f of ["index.html", "app.js", "sleep.js", "festes.js", "pixel.js"]) {
     const left = fs.readFileSync(path.join(__dirname, "../www", f), "utf8").replace(I.find(), "").match(/\p{Extended_Pictographic}/gu);
     assert.equal(left, null, `${f}: ${left}`);
   }

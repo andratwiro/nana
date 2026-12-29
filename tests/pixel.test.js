@@ -31,11 +31,46 @@ test("every piece of the wardrobe draws, and an unknown one falls back", () => {
   assert.deepEqual(P.dressed({ hat: "constructor", suit: "tigre" }), { hat: "gorra", suit: "tigre", specs: "res" });
 });
 
-test("the tió gives every present, and only where he stands", () => {
-  if (!P.TIO) return;  // out of season
-  P.TIO.gifts.forEach((_, gift) => { for (let n = 0; n < 30; n += 3)
-    assert.ok(P.draw({ hungry: 0, full: 0 }, 5, false, false, false, null, false, { n, gift }).every(c => /^#[0-9a-f]{3,6}$/i.test(c))); });
-  assert.deepEqual([P.TIO.at(12, 38), P.TIO.at(48, 30), P.TIO.at(14, 12)], [true, false, false]);
+const on = (y, m, d, birth) => P.festa(new Date(y, m - 1, d, 12).getTime(), birth).map(r => r.f.id);
+test("the calendar repeats itself every year", () => {
+  assert.equal(P.FESTES.length, 16);  // a pack that breaks is skipped: here it must not
+  for (let y = 2026; y < 2045; y++) for (const [m, d, id] of [[1, 5, "reis"], [1, 7], [2, 1], [3, 8, "vuitm"], [4, 23, "santjordi"], [6, 23, "santjoan"], [6, 24, "santpere"], [6, 29, "santpere"], [6, 30],
+    [8, 1, "estiu"], [9, 25, "misericordia"], [11, 1, "castanyada"], [11, 25, "vintn"], [12, 7], [12, 25, "nadal"], [12, 26, "reis"], [12, 31, "reis"]]) {
+    const got = on(y, m, d); if (id) assert.ok(got.includes(id), `${y}-${m}-${d} ${got}`); else if (m !== 2) assert.deepEqual(got, [], `${y}-${m}-${d}`);
+  }
+  // Easter: 28 March 2027, 16 April 2028, 1 April 2029
+  assert.deepEqual([on(2027, 3, 28), on(2028, 4, 16), on(2029, 4, 1), on(2027, 3, 30)], [["pasqua"], ["pasqua"], ["pasqua"], []]);
+  assert.deepEqual([on(2027, 2, 3), on(2027, 2, 4), on(2027, 2, 10), on(2027, 2, 11), on(2027, 5, 27)], [[], ["carnaval"], ["carnaval"], [], ["corpus"]]);
+  assert.deepEqual([on(2027, 5, 9), on(2027, 5, 16), on(2026, 3, 1)], [["trestombs"], ["trapezi"], ["trestombs"]]);
+  const b = new Date(2025, 9, 28, 4).getTime();  // born on a feast: hers is shorter, so it is the one you see
+  assert.deepEqual([on(2026, 10, 27, b), on(2025, 10, 28, b)], [["aniversari", "castanyada"], ["castanyada"]]);
+});
+
+test("the preview shows every festa once, the running one first", () => {
+  const ids = P.parade(new Date(2026, 11, 30, 12).getTime(), new Date(2026, 5, 10).getTime()).map(r => r.f.id);
+  assert.equal(ids[0], "reis"); assert.equal(new Set(ids).size, 16); assert.equal(ids.length, 20);  // four have a second look
+});
+
+test("every festa draws, tapped or not, day and night", () => {
+  for (const f of P.FESTES) for (const date of [new Date(2027, 5, 28), new Date(2027, 11, 31)]) for (const left of [0, 1, 5]) for (const night of [false, true]) {
+    const run = { f, day: 0, left, year: 2027, birth: new Date(2025, 0, 1).getTime(), date };
+    for (const tap of [null, ...(f.tap?.out || []).flatMap((_, gift) => [0, 3, 8, 14, 22, 40, 99].map(n => ({ n, gift })))])
+      assert.ok(P.draw({ hungry: 0, full: 0 }, 5 + (tap?.n || 0), night, false, false, null, false, run, tap).every(c => /^#[0-9a-f]{3,6}$/i.test(c)), f.id);
+  }
+  assert.ok(!P.FESTES.find(f => f.id === "vintn").tap);
+  const tio = P.FESTES.find(f => f.id === "nadal").tap; assert.deepEqual([tio.at(12, 38), tio.at(48, 30), tio.at(14, 12)], [true, false, false]);
+  for (const f of P.FESTES) if (f.tap) assert.ok(!f.tap.at(48, 25), f.id);  // she herself always opens the wardrobe
+});
+
+test("a festa's clothes go back in the box when it ends", () => {
+  const run = (y, m, d) => P.festa(new Date(y, m - 1, d, 12).getTime()), oct = run(2027, 10, 30), nov = run(2027, 11, 10);
+  for (const [k, r] of Object.entries(P.FESTIVE)) for (const id of r) assert.ok(P.RAILS[k][id], id);
+  assert.deepEqual([P.out("suit", "castanyera", oct), P.out("suit", "castanyera", nov), P.out("suit", "tigre", nov)], [true, false, true]);
+  const o = { hat: "mocador", suit: "castanyera", specs: "sol", day: { hat: "llac", suit: "dino", specs: "res" } };
+  assert.deepEqual(P.worn(o, oct), { hat: "mocador", suit: "castanyera", specs: "sol" });
+  assert.deepEqual(P.worn(o, nov), { hat: "llac", suit: "dino", specs: "sol" });
+  assert.deepEqual(P.worn({ hat: "mocador", suit: "castanyera", specs: "res" }, nov), { hat: "gorra", suit: "bodi", specs: "res" });
+  assert.deepEqual(P.worn({ hat: "__proto__", day: 3 }, nov), { hat: "gorra", suit: "bodi", specs: "res" });
 });
 
 test("every scene draws only real colours", () => {
