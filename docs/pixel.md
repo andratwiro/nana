@@ -26,7 +26,7 @@ hi apunta mai res.
   per any), 25N i Nadal. Si n'hi ha dues alhora, es veu la més curta. Tocant-la passa alguna cosa (el tió caga, el drac treu roses…), només al mòbil que
   la toca; el 25N no té broma. A la nit s'enfosqueix.
 - **Els dies que ballen** es calculen (Pasqua, Carnaval, Corpus). Els Tres Tombs s'escriuen a `festes.js` quan se sap el dia; el Trapezi és pels volts del tercer cap de setmana de maig.
-- **La roba de festa** (`wear`) només surt a l'armari els seus dies. Quan la festa s'acaba, torna a l'últim conjunt de cada dia (`day` a `data/outfit.json`).
+- **La roba de festa** (`wear`): cada festa té la seva disfressa (menys el 25N), i només surt a l'armari els seus dies. Quan la festa s'acaba, torna a l'últim conjunt de cada dia (`day` a `data/outfit.json`).
 - **Una ullada**: els tres punts gairebé amagats al peu de l'armari passen les festes una per una, només en aquell mòbil; en tancar l'armari torna la d'avui.
 - **Festes de casa**: un `data/festes.js` amb el mateix format (`Festes.add(kit => ({ festes, hat, suit, specs }))`) s'afegeix a les altres i no surt mai d'allà.
   És codi que s'executa a la pàgina: només el que hagis escrit tu.
