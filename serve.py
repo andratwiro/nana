@@ -15,6 +15,8 @@
 # POST api/feed/start {"side": "next"} picks the other side from the last feed (phone shortcuts, Siri).
 # Live: GET /api/stream is SSE; every write bumps a version and each client refetches /api/state.
 # POST api/outfit {hat, suit, specs} = what the pixel baby wears, shared by every phone: data/outfit.json, not the log.
+#   day (the same three) = her last everyday pieces, for when a festa ends.
+# GET festes-own.js = data/festes.js if there is one (the family's own festes, docs/pixel.md; it runs in the page), else nothing.
 # GET api/sleep = data/sleep.json if there is one (the Son tab's reading list; the page escapes every field), else {}.
 import html, json, os, re, sqlite3, threading, time, shutil, uuid, glob
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
@@ -85,8 +87,13 @@ def outfit():
         return None
 
 def save_outfit(body):  # names only; the page knows the pieces and falls back on one it doesn't
-    o = {k: body.get(k) for k in ("hat", "suit", "specs")}
-    if not all(isinstance(v, str) and re.fullmatch(r"[a-z]{1,20}", v) for v in o.values()): raise Bad("bad outfit")
+    def pieces(d):
+        o = {k: d.get(k) for k in ("hat", "suit", "specs")} if isinstance(d, dict) else {}
+        if not o or not all(isinstance(v, str) and re.fullmatch(r"[a-z]{1,20}", v) for v in o.values()): raise Bad("bad outfit")
+        return o
+    o = pieces(body)
+    day = body["day"] if "day" in body else (outfit() or {}).get("day")  # what she goes back to when a festa's clothes are put away
+    if day is not None: o["day"] = pieces(day)
     f = os.path.join(DATA, "outfit.json")
     with lock:
         with open(f + ".tmp", "w", encoding="utf-8") as fh: json.dump(o, fh)
@@ -98,6 +105,12 @@ def sleep_list():  # the family's own sleep reading list (Son > Cursos), optiona
         return o if isinstance(o, dict) else {}
     except (OSError, ValueError):
         return {}
+
+def own_festes():
+    try:
+        with open(os.path.join(DATA, "festes.js"), "rb") as f: return f.read()
+    except OSError:
+        return b""
 
 class Bad(Exception): pass
 
@@ -261,6 +274,7 @@ class H(BaseHTTPRequestHandler):
         if p == "/api/state": return self.send(200, state())
         if p == "/api/stream": return self.stream()
         if p == "/api/sleep": return self.send(200, sleep_list())
+        if p == "/festes-own.js": return self.send(200, own_festes(), TYPES[".js"])
         if p == "/": p = "/index.html"
         f = own(p.lstrip("/")) or os.path.normpath(os.path.join(WWW, p.lstrip("/")))
         if not (f.startswith(WWW + os.sep) or own(p.lstrip("/"))) or not os.path.isfile(f) or "/." in p:

@@ -160,38 +160,52 @@ const Pixel = (() => {
   const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   const dressed = o => Object.fromEntries(Object.entries(RAILS).map(([k, r]) => [k, has(r, o?.[k]) ? o[k] : FIRST[k]]));
 
-  // What stands in the room this season. Season over = SEASON = null.
-  const GIFTS = [
-    { n: "un regal!", rows: [".Y.Y.Y.", "..YYY..", "RRRYRRR", "RRRYRRR", "YYYYYYY", "RRRYRRR"], map: { R: "#2f62b0", Y: C.yellow } },
-    { n: "torró!", rows: ["TTTTTTTT", "TWTTWTTT", "TTTWTTWT", "TWTTTTTT", "DDDDDDDD"], map: { T: "#efd7a4", W: "#a9744f", D: "#c99b5e" } },
-    { n: "una mandarina!", rows: ["...G...", ".OOGOO.", "OOOOOOO", "OLOOOOO", "OOOOOOO", ".OOOOO."], map: { O: "#f08a2c", L: "#ffc27a", G: "#3f8f5a" } },
-    { n: "uns mitjons!", rows: ["WW.WW..", "RR.RR..", "RR.RR..", "WW.WW..", "RRRRRR.", "RRRRRRR"], map: { W: "#fff", R: RED } },
-    { n: "una ovelleta!", rows: [".WWWW..", "WWWWWKK", "WWWWWKK", "WWWWW..", ".K..K.."], map: { W: "#fff", K: "#5a4a44" } },
-    { n: "una ceba! Canta més fort", rows: ["...G...", "...G...", ".PPLPP.", "PPLPLPP", "PPLPLPP", ".PPPPP."], map: { G: "#7fae4e", P: "#c98a5a", L: "#e7b98d" } },
-  ];
-  const nadal = (b, t, tio) => {
-    // the tree: three tiers, a star, lights that take turns
-    shape(b, l => l.r(82, 40, 4, 4, C.hair)); shape(b, l => l.r(79, 43, 10, 3, RED));
-    shape(b, l => { for (const [y, n, w] of [[18, 7, 1], [24, 8, 2], [31, 9, 3]]) for (let j = 0; j < n; j++) { const h = Math.round(w + j * .8); l.r(84 - h, y + j, 2 * h, 1, j === n - 1 ? "#2f6b45" : "#3f8f5a"); } });
-    b.s(81, 14, ["..X..", "XXXXX", ".XXX.", "XX.XX"], { X: C.yellow });
-    [[83, 21], [86, 23], [81, 27], [85, 28], [88, 30], [79, 36], [83, 34], [87, 35], [90, 38], [81, 38], [85, 38]].forEach(([x, y], i) => {
-      const lit = (Math.floor(t / 6) + i) % 3; b.r(x, y, 1, 1, lit ? [C.yellow, "#ff7a6b", "#a9dbf0"][i % 3] : "#2f6b45"); });
-    // the tió: a log on two legs under his blanket, looking at her. Tapped (tio = {n: frames since, gift}), he shakes and out it comes
-    const q = new Layer(), n = tio ? tio.n : 99, dx = n < 10 ? (n % 2 ? 1 : -1) : 0;
-    shape(q, l => { l.r(17, 42, 2, 4, "#96613f"); l.r(21, 42, 2, 4, "#96613f"); });
-    shape(q, l => { l.r(4, 35, 16, 8, "#96613f"); l.r(4, 41, 16, 2, "#7a4b2f"); l.e(20, 38.5, 4, 4.4, "#e3b98a"); });
-    shape(q, l => l.r(5, 34, 10, 8, RED));
-    for (let x = 5; x < 15; x++) for (let y = 34; y < 42; y++) if (x % 4 === 2 || y % 4 === 0) q.p(x, y, x % 4 === 2 && y % 4 === 0 ? "#fff" : "#f2b9a8");
-    shape(q, l => { l.r(17, 33, 7, 2, RED); l.r(16, 31, 6, 2, RED); l.r(14, 31, 3, 3, RED); });
-    q.r(17, 34, 7, 1, K);
-    q.r(18, 37, 1, 2, C.line); q.r(22, 37, 1, 2, C.line); q.r(20, 38, 1, 2, "#e2493f"); q.p(18, 40, C.line); q.r(19, 41, 3, 1, C.line); q.p(22, 40, C.line);
-    q.d.forEach((c, i) => { if (c) b.p(i % W + dx, i / W | 0, c); });
-    if (tio && n >= 7) {
-      const p = Math.min(1, (n - 7) / 9), g = GIFTS[tio.gift % GIFTS.length];
-      shape(b, l => l.s(Math.round(8 + p * 20), Math.round(32 + p * 8 - Math.sin(p * Math.PI) * 16), g.rows, g.map));
+  // ---------- the festes (festes.js, and the family's own data/festes.js): scenes, and clothes that only come out on their days ----------
+  const FONT = Object.fromEntries("A.X.X.XXXXX.XX.X|BXX.X.XXX.X.XXX.|C.XXX..X..X...XX|DXX.X.XX.XX.XXX.|EXXXX..XX.X..XXX|FXXXX..XX.X..X..|G.XXX..X.XX.X.XX|HX.XX.XXXXX.XX.X|IXXX.X..X..X.XXX|J..X..X..XX.X.X.|LX..X..X..X..XXX|MX.XXXXXXXX.XX.X|NXX.X.XX.XX.XX.X|O.X.X.XX.XX.X.X.|PXX.X.XXX.X..X..|Q.X.X.XX.X.X...X|RXX.X.XXX.X.XX.X|S.XXX...X...XXX.|TXXX.X..X..X..X.|UX.XX.XX.XX.XXXX|VX.XX.XX.XX.X.X.|XX.XX.X.X.X.XX.X|ZXXX..X.X.X..XXX|0XXXX.XX.XX.XXXX|1.X.XX..X..X.XXX|2XX...X.X.X..XXX|3XX...X.X...XXX.|4X.XX.XXXX..X..X|5XXXX..XX...XXX.|6.XXX..XXXX.XXXX|7XXX..X.X..X..X.|8XXXX.XXXXX.XXXX|9XXXX.XXXX..XXX.|-......XXX......|!.X..X..X.....X.|Í.X.....X..X..X.|".split("|").filter(Boolean).map(r => [r[0], r.slice(1).match(/.../g)]));
+  const text = (b, x, y, words, c, k = 1) => { for (const ch of words) { FONT[ch]?.forEach((row, j) => [...row].forEach((v, i) => { if (v === "X") b.r(x + i * k, y + j * k, k, k, c); })); x += 4 * k; } };
+  const YE = "#f7cf3a", BL = "#2f62b0";
+  // w x h, hung from (x, y); wave = t moves its free end
+  const flag = (b, x, y, w, h, kind, wave) => {
+    const f = new Layer();
+    for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) {
+      const q = Math.min(j, h - 1 - j) * 1.25, tri = i < q + 1.5, k = Math.floor(j * 9 / h);
+      const bars = k % 2 ? RED : YE;
+      f.p(x + i, y + j + (wave == null ? 0 : Math.round(Math.sin((i + wave / 2) / 4) * i / w)), kind === "lila" ? "#8a4fb0" : kind === "roja" ? RED : kind === "republica" ? [RED, YE, "#6f3f8f"][Math.floor(j * 3 / h)]
+        : kind === "vermella" && tri ? YE : kind === "blava" && tri ? BL : bars);
     }
+    f.outline().onto(b);
+    if (kind === "vermella" || kind === "blava") { const c = kind === "blava" ? "#fff" : RED, m = Math.floor(h / 2); if (h > 12) b.s(x + 1, y + m - 2, STAR, { X: c }); else b.s(x, y + m - 1, [".X.", "XXX", "X.X"], { X: c }); }
   };
-  const SEASON = nadal, TIO = SEASON === nadal ? { gifts: GIFTS.map(g => g.n), at: (x, y) => x < 26 && y > 28 } : null;
+  const bunting = (b, t, cols, draw) => { for (let x = 0; x < W; x++) b.p(x, 1 + Math.sin(x % 32 / 32 * Math.PI) * 2, "#8a6a55");
+    for (let i = 0, x = 1; x < W; x += 5, i++) { const y = 2 + Math.round(Math.sin(x % 32 / 32 * Math.PI) * 2), c = cols[i % cols.length], s = (t + i * 3) % 20 < 3 ? 1 : 0; if (draw) draw(x, y, i); else { b.r(x, y, 4, 2, c); b.r(x + 1 + s, y + 2, 2, 1, c); } } };
+  // a small person, feet on y: about 7 x 17
+  const guy = (b, x, y, { skin = C.skin, hair = C.hair, top = RED, legs = NAVY, sash, up }) => {
+    shape(b, l => { l.r(x - 2, y - 4, 2, 5, legs); l.r(x + 1, y - 4, 2, 5, legs); l.r(x - 2, y - 10, 5, 6, top); if (sash) l.r(x - 2, y - 6, 5, 2, sash); l.r(x - 4, y - (up ? 14 : 10), 2, 5, top); l.r(x + 3, y - (up ? 14 : 10), 2, 5, top); l.r(x - 2, y - 15, 5, 5, skin); l.r(x - 2, y - 16, 5, 2, hair); });
+    b.p(x - 1, y - 13, C.line); b.p(x + 1, y - 13, C.line);
+  };
+  // what comes out when you tap: flies from (x, y) by (dx, dy), and stays
+  const gift = (b, tap, x, y, dx, dy, list) => { if (!tap || tap.n < 7) return; const p = Math.min(1, (tap.n - 7) / 9), g = list[tap.gift % list.length];
+    shape(b, l => l.s(Math.round(x + p * dx), Math.round(y + p * dy - Math.sin(p * Math.PI) * 16), g.rows, g.map)); };
+  const kit = { W, H, CX, C, Layer, shape, text, flag, bunting, guy, gift, K, OR, NAVY, RED, REDD, TURQ, GOLD, WINE, STAR, curl, temples, skirt, lens };
+  const F = typeof Festes !== "undefined" ? Festes : require("./festes.js"), FESTES = [];
+  // one broken pack (a family's own file) never takes the baby with it
+  for (const make of F.packs) try { const p = make(kit); FESTES.push(...p.festes || []); for (const k of Object.keys(RAILS)) for (const [id, x] of Object.entries(p[k] || {})) if (!has(RAILS[k], id)) RAILS[k][id] = x; } catch (e) { console.error("festes", e); }
+  const festa = (now, birth) => F.on(FESTES, now, { birth });  // running now, the one to draw first
+  // every scene there is, from `now` on, each on a day it really comes (for the wardrobe's preview): a year, then what only comes some years
+  function parade(now, birth) {
+    const seen = new Set(), all = [], d = new Date(now);
+    for (let i = 0; i < 366 * 5; i++) for (const r of festa(new Date(d.getFullYear(), d.getMonth(), d.getDate() + i, 12).getTime(), birth)) {
+      const k = r.f.id + (r.f.faces?.(r) || ""); if (!seen.has(k)) { seen.add(k); all.push(r); }
+    }
+    return all;
+  }
+  const FESTIVE = Object.fromEntries(Object.keys(RAILS).map(k => [k, new Set(FESTES.flatMap(f => f.wear?.[k] || []))]));
+  const out = (k, id, on) => !FESTIVE[k].has(id) || on.some(r => r.f.wear?.[k]?.includes(id));  // is this piece out of the box today?
+  // her everyday clothes under a stored outfit: the last everyday piece picked on each rail
+  const daily = o => Object.fromEntries(Object.entries(RAILS).map(([k, r]) => [k, [o?.[k], o?.day?.[k]].find(id => typeof id === "string" && has(r, id) && !FESTIVE[k].has(id)) || FIRST[k]]));
+  // what she wears today: a festa's piece goes back in the box when the festa ends
+  const worn = (o, on) => { const d = daily(o), w = dressed(o); return Object.fromEntries(Object.keys(RAILS).map(k => [k, has(RAILS[k], o?.[k]) && out(k, w[k], on) ? w[k] : d[k]])); };
+  const darker = c => { const h = c.length === 4 ? [...c.slice(1)].map(x => x + x).join("") : c.slice(1); return "#" + h.match(/../g).map(x => Math.round(parseInt(x, 16) * .6).toString(16).padStart(2, "0")).join(""); };
 
   // The wall above her: three paintings, today's feeds, pees and poos, with a dot per nappy of the day's target.
   const TOP = 15, PAINT = [3, 34, 65];
@@ -250,10 +264,10 @@ const Pixel = (() => {
     else if (!m.hungry) { b.p(x - 2, my - 1, C.line); b.r(x - 1, my, 3, 1, C.line); b.p(x + 2, my - 1, C.line); }
   }
 
-  function draw(m, t, night, giggle, spark, outfit, bare, tio) {  // bare = only her, no room; tio = he was tapped
+  function draw(m, t, night, giggle, spark, outfit, bare, run, tap) {  // bare = only her, no room; run = the festa running (festa()[0]); tap = it was tapped
     const o = dressed(outfit), hat = HATS[o.hat], suit = SUITS[o.suit];
     const b = new Layer(), lively = giggle || m.happy;
-    if (!bare) { room(b, m, night); SEASON?.(b, t, tio); }
+    if (!bare) { room(b, m, night); if (run) { const l = new Layer(); run.f.draw(l, t, { ...run, tap: tap && tap.n >= 0 ? tap : null, night }); if (night) l.d = l.d.map(c => c && darker(c)); l.onto(b); } }
     const y = 21 + (lively ? (t % 8 < 4 ? 0 : 1) : (t % 24 < 12 ? 0 : 1)), k = lively ? (t % 8 < 4 ? 1 : -1) : 0, x = CX, belly = 8 + m.full * 2;
     suit.back?.(b, x, belly);
     // arms (behind), body, feet, head: each with its own outline so the parts read at this size
@@ -298,7 +312,7 @@ const Pixel = (() => {
     return out;
   }
 
-  return { TIO, TOP, scene, portrait, rhythm, mood, words, draw, dressed, RAILS, W, H, Layer, C };
+  return { FESTES, FESTIVE, festa, parade, worn, daily, out, TOP, scene, portrait, rhythm, mood, words, draw, dressed, RAILS, W, H, Layer, C };
 })();
 if (typeof module !== "undefined") module.exports = Pixel;
 
@@ -306,35 +320,38 @@ if (typeof module !== "undefined") module.exports = Pixel;
 if (typeof document !== "undefined") {
   const cv = $("#pixelCv");
   const still = matchMedia("(prefers-reduced-motion: reduce)"), dark = matchMedia("(prefers-color-scheme: dark)");
-  let t = 3, giggle = 0, spark = 0, seen = null, timer = 0, m = null, tio = null, counts = [];
+  let t = 3, giggle = 0, spark = 0, seen = null, timer = 0, m = null, tap = null, runs = [], show = null, counts = [];  // show = the festa being previewed: {run, i, all}, this phone only
   cv.width = Pixel.W; cv.height = Pixel.H + Pixel.TOP;
   const isNight = () => document.documentElement.dataset.night === "1";
-  let outfit = Pixel.dressed(S.outfit), saving = 0;  // shared by every phone; while a pick is on its way, the pick wins
+  const festes = () => runs = Pixel.festa(now(), birth()?.start);
+  let raw = S.outfit, outfit = Pixel.worn(raw, festes()), saving = 0;  // shared by every phone; while a pick is on its way, the pick wins
   // x0, y0 = the corner of the scene this canvas shows (the wardrobe's thumbnails are crops of it)
   const put = (canvas, d, x0 = 0, y0 = 0) => {
     const g = canvas.getContext("2d");
     for (let y = 0; y < canvas.height; y++) for (let x = 0; x < canvas.width; x++) { g.fillStyle = d[(y + y0) * Pixel.W + x + x0]; g.fillRect(x, y, 1, 1); }
   };
-  const paint = () => { if (m) put(cv, Pixel.scene(counts, m, t, isNight(), isNight() || dark.matches, giggle > 0, spark > 0, outfit, false, tio)); };
+  const paint = () => { if (m) put(cv, Pixel.scene(counts, m, t, isNight(), isNight() || dark.matches, giggle > 0, spark > 0, outfit, false, show ? show.run : runs[0], tap)); };
   const face = $("#face");
   const portrait = () => { if (face) { const g = face.getContext("2d"); Pixel.portrait(32, outfit).forEach((c, i) => { g.fillStyle = c; g.fillRect(i % 32, i / 32 | 0, 1, 1); }); } };
   const laugh = () => { giggle = 16; paint(); if (still.matches) setTimeout(() => { giggle = 0; paint(); }, 1500); };
   const step = () => {
     if (document.hidden || $("#ara").hidden) return;
-    t++; if (tio) tio.n++; if (giggle) giggle--; if (spark) spark--;
+    t++; if (tap) tap.n++; if (giggle) giggle--; if (spark) spark--;
     paint();
   };
   // called by renderNow (every change, and every 30 s)
   window.renderPixel = today => {
     if (today) counts = today;
-    const theirs = Pixel.dressed(S.outfit);
-    if (!saving && JSON.stringify(theirs) !== JSON.stringify(outfit)) { outfit = theirs; thumbs(); portrait(); }
+    const was = runs[0]?.f; if (festes()[0]?.f !== was && !show) tap = null;
+    if (!saving) raw = S.outfit;
+    const theirs = Pixel.worn(raw, runs);
+    if (JSON.stringify(theirs) !== JSON.stringify(outfit)) { outfit = theirs; thumbs(); portrait(); }
     clearInterval(timer);
     const cheer = S.events.filter(e => e.kind === "diaper" || e.kind === "vitd");
     if (seen && S.version >= 0 && cheer.some(e => !seen.has(e.id) && now() - e.start < 600000)) { spark = 32; if (still.matches) setTimeout(() => { spark = 0; paint(); }, 4000); }
     if (S.version >= 0) seen = new Set(cheer.map(e => e.id));
     m = Pixel.mood(S.events, now(), isNight());
-    cv.setAttribute("aria-label", `${Pixel.words(m)}. Avui: ${counts.map(([n, of], i) => `${n}${of ? ` de ${of}` : ""} ${["menjades", "pipís", "caques"][i]}`).join(", ")}. Toca-la per obrir l'armari`);
+    cv.setAttribute("aria-label", `${Pixel.words(m)}. ${runs[0] ? `${runs[0].f.n}. ` : ""}Avui: ${counts.map(([n, of], i) => `${n}${of ? ` de ${of}` : ""} ${["menjades", "pipís", "caques"][i]}`).join(", ")}. Toca-la per obrir l'armari`);
     paint();
     if (!still.matches) timer = setInterval(step, 120);
   };
@@ -348,23 +365,33 @@ if (typeof document !== "undefined") {
     put($("canvas", b), Pixel.draw(calm, 5, false, false, false, { ...outfit, [k]: b.dataset.item }), RAIL[k][1], RAIL[k][2]);
   });
   const wear = async o => {
-    outfit = Pixel.dressed({ ...outfit, ...o }); thumbs(); portrait(); laugh();
-    saving++; try { await api("api/outfit", outfit); } finally { saving--; }
+    outfit = Pixel.dressed({ ...outfit, ...o }); raw = { ...outfit, day: Pixel.daily({ ...outfit, day: Pixel.daily(raw) }) }; thumbs(); portrait(); laugh();
+    saving++; try { await api("api/outfit", raw); } finally { saving--; }
     window.renderPixel();  // not saved (offline): back to what she really wears
   };
-  const caga = () => {  // the same present never comes twice in a row
-    const all = Pixel.TIO.gifts; let gift = Math.floor(Math.random() * (all.length - (tio ? 1 : 0))); if (tio && gift >= tio.gift) gift++;
-    tio = { n: still.matches ? 99 : 0, gift }; paint();
-    const mine = tio; toast("Caga, tió!"); setTimeout(() => { if (tio === mine) toast(`Caga tió… ${all[gift]}`); }, still.matches ? 600 : 2000);
+  const play = f => {  // the same thing never comes twice in a row
+    const all = f.tap.out; let gift = Math.floor(Math.random() * (all.length - (tap ? 1 : 0))); if (tap && gift >= tap.gift) gift++;
+    tap = { n: still.matches ? 99 : 0, gift }; paint();
+    const mine = tap; toast(f.tap.say); setTimeout(() => { if (tap === mine) toast(all[gift]); }, still.matches ? 600 : f.tap.slow || 2000);
   };
+  // the dots at the bottom of the wardrobe: a look at the next festa, until the wardrobe closes. Nothing is saved
+  const peek = () => {
+    const all = show?.all || Pixel.parade(now(), birth()?.start), i = show ? (show.i + 1) % all.length : +(all[0]?.f === runs[0]?.f && all.length > 1), run = all[i]; if (!run) return;
+    show = { all, i, run }; const t = run.f.tap;
+    tap = t && (!t.only || t.only(run)) ? { n: still.matches ? 99 : -12, gift: Math.floor(Math.random() * t.out.length) } : null;  // a moment as it is, then what it does
+    $("#peek").textContent = `${run.f.n} · ${run.date.toLocaleDateString("ca-ES", { day: "numeric", month: "short", year: "numeric" })}`; paint();
+  };
+  new MutationObserver(() => { if (show && $("#sheet").hidden) { show = tap = null; paint(); } }).observe($("#sheet"), { attributes: true, attributeFilter: ["hidden"] });
+  // today's rail: the everyday pieces, and a festa's first while it lasts
+  const rail = k => Object.entries(Pixel.RAILS[k]).filter(([id]) => Pixel.out(k, id, runs)).sort(([a], [b]) => Pixel.FESTIVE[k].has(b) - Pixel.FESTIVE[k].has(a));
   cv.onclick = ev => {
     const x = ev.offsetX / cv.clientWidth * Pixel.W, y = ev.offsetY / cv.clientHeight * cv.height - Pixel.TOP;
     if (y < 0) return $(".tabs [data-tab='hist']").click();  // the paintings: day by day
-    if (Pixel.TIO?.at(x, y)) return caga();
+    const f = !show && runs[0]?.f; if (f?.tap?.at(x, y) && (!f.tap.only || f.tap.only(runs[0]))) return play(f);
     laugh(); window.scrollTo(0, 0);
     openSheet(`<div id="wardrobe"><div class="wardhead"><h3>Armari</h3><button id="dice">🎲 Sorpresa</button></div>
-      ${Object.entries(Pixel.RAILS).map(([k, r]) => `<div class="label">${RAIL[k][0]}</div><div class="rail">${Object.entries(r).map(([id, x]) =>
-        `<button data-rail="${k}" data-item="${id}"><canvas width="37" height="32"></canvas><small>${x.n}</small></button>`).join("")}</div>`).join("")}</div>`);
+      ${Object.keys(Pixel.RAILS).map(k => `<div class="label">${RAIL[k][0]}</div><div class="rail">${rail(k).map(([id, x]) =>
+        `<button data-rail="${k}" data-item="${id}"><canvas width="37" height="32"></canvas><small>${x.n}</small></button>`).join("")}</div>`).join("")}<button id="peek" aria-label="Mira les altres festes">· · ·</button></div>`);
     thumbs();
     $$("#wardrobe .rail").forEach(r => { const b = $(".on", r); r.scrollLeft = b.offsetLeft - r.offsetLeft - (r.clientWidth - b.offsetWidth) / 2; });
     $("#wardrobe").onclick = ev => {
@@ -372,8 +399,9 @@ if (typeof document !== "undefined") {
         const own = b.dataset.rail === "suit" && Pixel.RAILS.suit[b.dataset.item].hat;
         return wear({ [b.dataset.rail]: b.dataset.item, ...(own ? { hat: own } : {}) });
       }
-      if (ev.target.closest("#dice")) wear(Object.fromEntries(Object.entries(Pixel.RAILS).map(([k, r]) => {
-        const other = Object.keys(r).filter(x => x !== outfit[k]); return [k, other[Math.floor(Math.random() * other.length)]]; })));
+      if (ev.target.closest("#peek")) return peek();
+      if (ev.target.closest("#dice")) wear(Object.fromEntries(Object.keys(Pixel.RAILS).map(k => {
+        const other = rail(k).map(([id]) => id).filter(x => x !== outfit[k]); return [k, other[Math.floor(Math.random() * other.length)]]; })));
     };
   };
 

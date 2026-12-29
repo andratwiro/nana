@@ -78,7 +78,7 @@ No hi ha inici de sessió: qualsevol que arribi al servidor pot llegir i canviar
 
 - `serve.py`: l'API i les regles de les escriptures (esdeveniments: feed, diaper, note, vitd, weight; mira el comentari
   de dalt de tot).
-- `www/app.js`: tota la interfície. `www/pixel.js`: l'escena i l'armari; `www/icons.js`: les icones (prova: `node --test`). `www/sleep.js`: la pestanya Son (els textos i la línia de temps són a dalt de tot). `www/who.js`: les taules LMS de l'OMS (pes i talla).
+- `www/app.js`: tota la interfície. `www/pixel.js`: l'escena i l'armari; `www/festes.js`: el calendari de festes; `www/icons.js`: les icones (prova: `node --test`). `www/sleep.js`: la pestanya Son (els textos i la línia de temps són a dalt de tot). `www/who.js`: les taules LMS de l'OMS (pes i talla).
 - Prova els canvis amb un registre d'usar i llençar, mai amb un de real:
   `NANA_DATA=$(mktemp -d) NANA_PORT=8142 python3 serve.py`.
 - Idees benvingudes: la taula de l'OMS per a nens, textos en anglès, biberons, son.
